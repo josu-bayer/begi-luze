@@ -233,7 +233,7 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
       <h1>Begi Luze</h1>
       <p>Inbertsiñuek, epe luzera begira</p>
     </div>
-    <button class="btn btn-small btn-ghost" id="btnRefresh" type="button" title="Eguneratzeak bilau" style="margin-left:auto">
+    <button class="btn btn-small btn-ghost" id="btnRefresh" type="button" title="Eguneratzeak topeu" style="margin-left:auto">
       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v6h-6"/></svg>
     </button>
     <span class="sync-status" id="syncStatus"></span>
@@ -250,13 +250,13 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   <section class="view active" id="view-zorroa">
     <div class="panel hero" id="hero"></div>
     <div class="price-line"><span id="prezioHint"></span><button class="btn btn-small" id="btnPrezioak" type="button">Prezioak eguneratu</button></div>
-    <div class="search-row"><input type="search" data-bilaketa="zorroa" placeholder="Bilau…" autocomplete="off" enterkeyhint="search"></div>
+    <div class="search-row"><input type="search" data-bilaketa="zorroa" placeholder="Topeu…" autocomplete="off" enterkeyhint="search"></div>
     <div class="list" id="posList"></div>
   </section>
 
   <!-- HISTORIA -->
   <section class="view" id="view-historia">
-    <div class="search-row"><input type="search" data-bilaketa="historia" placeholder="Bilau…" autocomplete="off" enterkeyhint="search"></div>
+    <div class="search-row"><input type="search" data-bilaketa="historia" placeholder="Topeu…" autocomplete="off" enterkeyhint="search"></div>
     <div class="filter-row" id="histFilter">
       <button class="filter-chip active" type="button" data-f="dana">Dana</button>
       <button class="filter-chip" type="button" data-f="erosketa">Erosketak</button>
@@ -292,7 +292,7 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     </div>
     <div class="settings-section">
       <h3>Poltsiko Begie</h3>
-      <p class="hint">Salmentek (“Inbertsioak” kategoria) ta dibidendu/korrituek (“Dibidenduak” kategoria) Poltsiko Begiera bialtzen die automatikoki, “Neuk” moduen. Aportaziñuek ta erretiradak ez.</p>
+      <p class="hint">Salmentak (“Inbertsioak” kategoria) ta dibidendu/korrituek (“Dibidenduak” kategoria) Poltsiko Begiera bidaltzen dire automatikoki, “Neuk” moduen. Aportaziñuek ta erretiradak ez.</p>
     </div>
   </section>
 
@@ -371,13 +371,13 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     <div class="modal-body">
       <div id="posBody"></div>
       <div class="toolbar"><h3>Prezioaren iturria</h3></div>
-      <div class="field"><label for="pSinboloa">Twelve Data sinboloa</label><input type="text" id="pSinboloa" autocapitalize="characters" placeholder="Hutsik: tikerra bera"></div>
+      <div class="field"><label for="pSinboloa">Twelve Data sinboloa</label><input type="text" id="pSinboloa" autocapitalize="characters" placeholder="Hutsik: tiker bera"></div>
       <div class="field-pair">
         <div class="field"><label for="pPrezioa">Eskuzko prezioa</label><input type="text" inputmode="decimal" id="pPrezioa"></div>
         <div class="field"><label for="pTxanpona">Txanpona</label><select id="pTxanpona"></select></div>
       </div>
       <div class="field"><label for="pData">Eskuzko prezioaren data</label><input type="date" id="pData"></div>
-      <p class="hint">Data barrijena dauen prezioa erabilten da (APIkue edo eskuzkue).</p>
+      <p class="hint">Data barriena dekon prezioa erabiltan da (APIkue edo eskuzkue).</p>
     </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" type="button" id="btnPosClose">Itxi</button>
@@ -413,7 +413,7 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   /* ---------- Constants ---------- */
   var KOL = { erosketa: "erosketak", salmenta: "salmentak", dibidendua: "dibidenduak", eskudirue: "eskudiruMugimenduak", traspasoa: "traspasoak" };
   var KOL_PREZIOAK = "begiLuzePrezioak";
-  var DEFAULT_PLATAFORMAK = ["MyInvestor", "Trade Republic", "Banco", "Otro"];
+  var DEFAULT_PLATAFORMAK = ["MyInvestor", "Trade Republic", "Banco", "Bestelakue"];
   var TXANPONAK = ["EUR", "USD", "GBP", "CHF", "DKK", "SEK", "NOK", "JPY", "CAD"];
   var KAT_SALMENTA = "Inbertsioak";
   var KAT_DIBIDENDUA = "Dibidenduak";
@@ -794,8 +794,8 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
       '</div>' +
       '<div class="hero-row"><div class="hl">Zure dirutik inbertituta</div>' +
         '<div class="hv">' + fmtEuro(zureDirue) + '</div>' +
-        '<div class="hs">Oin daukozun ' + ireki.length + ' posiziñoetan' + (savebackNetoa > 0 ? ' (Saveback-en ' + fmtEuro(savebackNetoa) + ' barik)' : "") + '</div></div>' +
-      '<div class="hero-row"><div class="hl">Oin dana salduko bazendu</div>' +
+        '<div class="hs">Oiñ dekozun ' + ireki.length + ' posiziñoetan' + (savebackNetoa > 0 ? ' (Saveback-en ' + fmtEuro(savebackNetoa) + ' barik)' : "") + '</div></div>' +
+      '<div class="hero-row"><div class="hl">Oiñ dana salduko bazendun</div>' +
         '<div class="hv">' + fmtEuro(balioa) + '</div>' +
         '<div class="hs"><b class="' + cls(aldea) + '">' + fmtEuro(aldea, true) + ' (' + fmtPct(zureDirue > 0 ? aldea / zureDirue : null) + ')</b> zure diruegaz konparauta</div>' +
         (prezioBarik ? '<div class="warn">' + prezioBarik + ' posiziño prezio barik: euren kostuagaz kontauta.</div>' : "") +
@@ -808,13 +808,13 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     var ikusgai = ireki.filter(function(p){
       return bat("zorroa", [p.tikerra, p.izena, p.klase, Object.keys(p.plataformak).join(" "), p.lotak.map(function(l){ return l.e.helburua || ""; }).join(" ")]);
     });
-    if (!ireki.length){ el.innerHTML = '<div class="empty">Ez dau posizio irekirik. Sakatu + erosketa bat gehitzeko.</div>'; return; }
+    if (!ireki.length){ el.innerHTML = '<div class="empty">Ez dau posiziño irekirik. Sakatu + erosketa bat gehitzeko.</div>'; return; }
     if (!ikusgai.length){ el.innerHTML = ezEmaitzarik(); return; }
     el.innerHTML = ikusgai.map(function(p){
       var pr = p.prezioa, old = !pr || dayDiff(String(pr.data).slice(0,10), todayStr()) > 7;
       return '<div class="panel pos-card" data-t="' + escapeHtml(p.tikerra) + '">' +
         '<div class="info"><div class="nm">' + escapeHtml(izenaLaburra(p)) + '</div>' +
-          '<div class="sub">' + Object.keys(p.plataformak).map(escapeHtml).join(", ") + (p.klase === "Fondo" ? " · traspasau leike" : "") + (old ? ' · <span class="neg">' + (pr ? "prezio zaharra" : "prezio barik") + '</span>' : "") + '</div></div>' +
+          '<div class="sub">' + Object.keys(p.plataformak).map(escapeHtml).join(", ") + (p.klase === "Fondo" ? " · traspasau leike" : "") + (old ? ' · <span class="neg">' + (pr ? "prezio zarra" : "prezio barik") + '</span>' : "") + '</div></div>' +
         '<div class="val"><b>' + fmtEuro(balioOf(p)) + '</b>' +
           (p.latentea === null ? '<span class="muted">—</span>' : '<span class="' + cls(p.latentea) + '">' + fmtEuro(p.latentea, true) + ' · ' + fmtPct(p.latentea / p.kostua) + '</span>') +
         '</div></div>';
@@ -1046,8 +1046,8 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     var el = document.getElementById("syncStatus");
     var anyPending = Object.keys(syncPending).some(function(k){ return syncPending[k]; });
     if (!isOnline){ el.textContent = "Offline"; el.className = "sync-status offline"; }
-    else if (anyPending){ el.textContent = "Ez sinkronizauta"; el.className = "sync-status pending"; }
-    else { el.textContent = "Sinkronizauta"; el.className = "sync-status online"; }
+    else if (anyPending){ el.textContent = "Ez dau sinkronizeuta"; el.className = "sync-status pending"; }
+    else { el.textContent = "Sinkronizeuta"; el.className = "sync-status online"; }
   }
   window.addEventListener("online", function(){ isOnline = true; renderSyncStatus(); });
   window.addEventListener("offline", function(){ isOnline = false; renderSyncStatus(); });
@@ -1352,17 +1352,17 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     if (!d.data) return alert("Data falta da.");
     if (d.txanpona !== "EUR" && !(d.eurTrukeTasa > 0)) return alert("EUR truke-tasa falta da.");
     if ((mota === "erosketa" || mota === "salmenta") && !d.tikerra) return alert("Ticker/ISIN falta da.");
-    if (mota === "dibidendua" && d.mota === "Dibidendua" && !d.tikerra) return alert("Dibidenduek tikerra behar dau.");
-    if ((mota === "erosketa" || mota === "salmenta") && !(d.kopurua > 0)) return alert("Unitateak 0 baino gehiau izan behar die.");
-    if (mota === "erosketa" && !(d.prezioa > 0)) return alert("Prezioa 0 baino handiaue izan behar da.");
+    if (mota === "dibidendua" && d.mota === "Dibidendua" && !d.tikerra) return alert("Dibidenduek tikerra ber dedia.");
+    if ((mota === "erosketa" || mota === "salmenta") && !(d.kopurua > 0)) return alert("Unitateak 0 baino gehiau izan ber die.");
+    if (mota === "erosketa" && !(d.prezioa > 0)) return alert("Prezioa 0 baino handiaue izan ber da.");
     if (mota === "salmenta" && !(d.salmentaPrezioa >= 0)) return alert("Prezioa ez da zuzena.");
-    if (mota === "dibidendua" && !(d.zenbatekoBorobila > 0)) return alert("Zenbatekoa 0 baino handiaue izan behar da.");
+    if (mota === "dibidendua" && !(d.zenbatekoBorobila > 0)) return alert("Zenbatekoa 0 baino handiaue izan ber da.");
     if (mota === "dibidendua" && d.atxikipena > d.zenbatekoBorobila) return alert("Atxikipena ezin da gordina baino handiaue izan.");
-    if (mota === "eskudirue" && !(d.zenbatekoa > 0)) return alert("Zenbatekoa 0 baino handiaue izan behar da.");
+    if (mota === "eskudirue" && !(d.zenbatekoa > 0)) return alert("Zenbatekoa 0 baino handiaue izan ber da.");
     if (mota === "traspasoa"){
       if (!d.nondik || !d.nora) return alert("Nondik ta nora falta dira.");
       if (d.nondik === d.nora) return alert("Fondo bera da.");
-      if (!(d.kopuruaIrten > 0) || !(d.kopuruaSartu > 0)) return alert("Unitateak 0 baino gehiau izan behar die.");
+      if (!(d.kopuruaIrten > 0) || !(d.kopuruaSartu > 0)) return alert("Unitateak 0 baino gehiau izan ber die.");
       if (klaseOf(d.nondik) !== "Fondo") return alert("Traspasoak fondoen artean bakarrik egin leikez (ETFak ez).");
     }
     var prefix = { erosketa: "e", salmenta: "s", dibidendua: "d", eskudirue: "k", traspasoa: "t" }[mota];
@@ -1433,7 +1433,7 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
       (lots.length ? lots.map(function(l){
         var e = l.e, lv = unitBal !== null ? r2(l.geratzen * unitBal) : null, lg = lv !== null ? r2(lv - l.kostua) : null;
         return '<div class="panel" style="padding:10px 12px;margin-bottom:8px;background:var(--bg-2)">' +
-          (lg !== null ? '<div class="mini-row" style="margin-bottom:4px"><span>Oin: ' + fmtEuro(lv) + '</span><span class="' + cls(lg) + '">' + fmtEuro(lg, true) + ' · ' + fmtPct(l.kostua > 0 ? lg / l.kostua : null) + '</span></div>' : "") +
+          (lg !== null ? '<div class="mini-row" style="margin-bottom:4px"><span>Oiñ: ' + fmtEuro(lv) + '</span><span class="' + cls(lg) + '">' + fmtEuro(lg, true) + ' · ' + fmtPct(l.kostua > 0 ? lg / l.kostua : null) + '</span></div>' : "") +
           (e.traspasotik ? '<div class="hint" style="margin:0 0 4px">Traspasotik: ' + escapeHtml(izenaOf(e.traspasotik) || e.traspasotik) + '</div>' : "") +
           '<div style="display:flex;justify-content:space-between;gap:8px;font-size:0.84rem"><b>' + fmtData(e.data) + ' · ' + escapeHtml(e.plataforma || "—") + '</b><span>' + fmtNum(l.geratzen) + ' / ' + fmtNum(e.kopurua) + ' unit.</span></div>' +
           '<div class="hint">' + fmtMoney(e.prezioa, e.txanpona) + (e.txanpona !== "EUR" ? " · tasa " + fmtNum(e.eurTrukeTasa, 6) : "") + ' · geratzen dan kostue ' + fmtEuro(l.kostua) + '</div>' +
@@ -1459,8 +1459,8 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
           '<br>Irabazi / galdu: <b class="' + cls(irab) + '">' + fmtEuro(irab, true) + '</b>' +
           (irab > 0 ? ' · zerga ≈ <b>' + fmtEuro(irab * 0.19) + '</b> (% 19)' : ' · zergarik ez; galerie konpentsau leike') +
           '<div class="hint">Saltzen dien erosketak: ' + erabiliak.join(", ") + '</div>' +
-          (irab < 0 ? '<div class="hint">Kontuz: ' + (p.klase === "Fondo" ? "urtebete" : "2 hilabete") + ' barruan barriro erosten badozu, galerie ezin da oraindik kendu.</div>' : "") +
-          (p.klase === "Fondo" ? '<div class="hint">Fondoa da: saldu barik beste fondo batera traspasau leike, zergarik barik.</div>' : "");
+          (irab < 0 ? '<div class="hint">Kontuz: ' + (p.klase === "Fondo" ? "urtebete" : "2 hilabete") + ' barruan barriro erosten badozu, galerie ezin da oiñekarren kendu.</div>' : "") +
+          (p.klase === "Fondo" ? '<div class="hint">Fondoa da: saldu barik beste fondo batera traspasau leike, zerga barik.</div>' : "");
       };
       $("simZenbat").addEventListener("input", simulau);
       $("simDana").addEventListener("click", function(){ $("simZenbat").value = String(r2(p.balioa)).replace(".", ","); simulau(); });
@@ -1508,7 +1508,7 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   $("platList").addEventListener("click", function(e){
     var b = e.target.closest("button[data-plat]"); if (!b) return;
     var p = b.getAttribute("data-plat");
-    if (!confirm('"' + p + '" plataforma zerrendatik kendu? Erabilten dauen mugimenduek testue gordeko dabe.')) return;
+    if (!confirm('"' + p + '" plataforma zerrendatik kendu? Erabilten deuzen mugimenduek testue gordeko dire.')) return;
     saveKonfig({ plataformak: S.konfig.plataformak.filter(function(x){ return x !== p; }) });
   });
 
