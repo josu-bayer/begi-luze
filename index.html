@@ -565,6 +565,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
         <div class="field" data-for="erosketa salmenta"><label for="fPrezioa">Prezioa unitate bakoitzeko</label><input type="text" inputmode="decimal" id="fPrezioa"></div>
         <div class="field" data-for="dibidendua"><label for="fBorobila">Zenbateko gordina</label><input type="text" inputmode="decimal" id="fBorobila"></div>
         <div class="field" data-for="dibidendua"><label for="fAtxikipena">Atxikipena</label><input type="text" inputmode="decimal" id="fAtxikipena" placeholder="0"></div>
+        <div class="field" data-for="dibidendua"><label for="fAtzerrian">Horretatik atzerrian</label><input type="text" inputmode="decimal" id="fAtzerrian" placeholder="Hautazkue"></div>
         <div class="field" data-for="eskudirue"><label for="fZenbatekoa">Zenbatekoa</label><input type="text" inputmode="decimal" id="fZenbatekoa"></div>
       </div>
       <div class="field-pair" data-for="erosketa salmenta dibidendua">
@@ -708,6 +709,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     return str + " €";
   }
   function fmtMoney(n, ccy){
+    ccy = String(ccy || "").replace(/[^A-Za-z]/g, "").slice(0, 5);   // HTML barruan sartzen da: letrak bakarrik
     if (!ccy || ccy === "EUR") return fmtEuro(n);
     return (Number(n) || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + " " + ccy;
   }
@@ -718,9 +720,10 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     return (v > 0.005 ? "+" : "") + v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " %";
   }
   function cls(n){ return n > 0.004 ? "pos" : (n < -0.004 ? "neg" : ""); }
-  function fmtData(iso){ if (!iso) return ""; var p = iso.split("-"); return parseInt(p[2],10) + " " + MESE_LABURRAK[parseInt(p[1],10)-1] + " " + p[0]; }
-  function fmtDataBlock(iso){ var p = iso.split("-"); return "<b>" + parseInt(p[2],10) + "</b><span>" + MESE_LABURRAK[parseInt(p[1],10)-1] + "</span>"; }
-  function hileIzena(ym){ var p = ym.split("-"), m = MESE_LABURRAK[parseInt(p[1],10)-1] || ""; return m.charAt(0).toUpperCase() + m.slice(1) + " " + p[0]; }
+  function dataOna(iso){ return /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(iso || ""); }
+  function fmtData(iso){ if (!iso) return ""; if (!dataOna(iso)) return "—"; var p = iso.split("-"); return parseInt(p[2],10) + " " + MESE_LABURRAK[parseInt(p[1],10)-1] + " " + p[0]; }
+  function fmtDataBlock(iso){ if (!dataOna(iso)) return "<b>—</b><span></span>"; var p = iso.split("-"); return "<b>" + parseInt(p[2],10) + "</b><span>" + MESE_LABURRAK[parseInt(p[1],10)-1] + "</span>"; }
+  function hileIzena(ym){ if (!ym) return "Data barik"; var p = ym.split("-"), m = MESE_LABURRAK[parseInt(p[1],10)-1] || ""; return m.charAt(0).toUpperCase() + m.slice(1) + " " + p[0]; }
   // Mezu laburra behean; ekintza = { testua, f } emonez gero, botoi bat (adib. "Desegin") 6 segunduz
   function toast(msg, ekintza){
     var el = document.getElementById("toast");
@@ -769,7 +772,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
      the last slice of a sale takes the sale's remaining proceeds, so totals reconcile exactly. */
   function lotOrdena(a, b){ return a.data !== b.data ? (a.data < b.data ? -1 : 1) : a.ordena.localeCompare(b.ordena); }
   function kalkulatuFifo(erosketak, salmentak, traspasoak){
-    var lotak = [], geratzen = {}, kostuEsleitua = {}, salm = {}, tras = {}, erroreak = [];
+    var lotak = [], geratzen = {}, kostuEsleitua = {}, salm = {}, tras = {}, erroreak = [], egunkaria = [];
     function lotBerria(l){ lotak.push(l); geratzen[l.id] = l.kopurua; kostuEsleitua[l.id] = 0; }
     erosketak.forEach(function(e){
       lotBerria({ id: e.id, tikerra: tkey(e.tikerra), data: e.data, eskuragarri: e.data, ordena: String(e.createdAt || ""),
@@ -782,11 +785,13 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     ekitaldiak.forEach(function(ev){
       var r = ev.r, saldu = ev.m === "s";
       var k = tkey(saldu ? r.tikerra : r.nondik), dena = num(saldu ? r.kopurua : r.kopuruaIrten), behar = dena;
-      var netoa = saldu ? salmentaNetoa(r) : 0, trEsleitua = 0, banaketa = [];
+      var netoa = saldu ? salmentaNetoa(r) : 0, trEsleitua = 0, banaketa = [], hartuak = [];
+      egunkaria.push({ saldu: saldu, r: r, k: k, dena: dena, hartuak: hartuak });
       var ilara = lotak.filter(function(l){ return l.tikerra === k && l.eskuragarri <= r.data && geratzen[l.id] > EPS; }).sort(lotOrdena);
       for (var i = 0; i < ilara.length && behar > EPS; i++){
         var lot = ilara[i], rem = geratzen[lot.id], hartu = Math.min(rem, behar);
         geratzen[lot.id] = rq(rem - hartu);
+        hartuak.push({ id: lot.id, kop: hartu, berria: saldu ? null : r.id + "_" + i, berriaKop: 0 });
         behar = rq(behar - hartu);
         var esk = geratzen[lot.id] <= EPS ? r2(lot.kostua - kostuEsleitua[lot.id]) : r2(lot.kostua * hartu / lot.kopurua);
         kostuEsleitua[lot.id] = r2(kostuEsleitua[lot.id] + esk);
@@ -817,13 +822,14 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
         l.e = { id: l.id, data: l.data, plataforma: l.plataforma, kopurua: kop, prezioa: l.prezioa, txanpona: "EUR",
           eurTrukeTasa: 1, izena: r.izena || "", klase: "Fondo", helburua: (b.lot.e && b.lot.e.helburua) || "", traspasotik: k };
         if (kop > EPS) lotBerria(l);
+        hartuak[j].berriaKop = kop;
         berriak.push(l);
       });
       tras[r.id] = { lotak: berriak, kostua: r2(banaketa.reduce(function(a, b){ return a + b.kostua; }, 0)) };
     });
     var kostuGeratzen = {};
     lotak.forEach(function(l){ kostuGeratzen[l.id] = geratzen[l.id] <= EPS ? 0 : r2(l.kostua - kostuEsleitua[l.id]); });
-    return { lotak: lotak, geratzen: geratzen, kostuGeratzen: kostuGeratzen, salm: salm, tras: tras, erroreak: erroreak };
+    return { lotak: lotak, geratzen: geratzen, kostuGeratzen: kostuGeratzen, salm: salm, tras: tras, erroreak: erroreak, egunkaria: egunkaria };
   }
 
   /* ---------- Poltsiko Begie bridge (one-way) ---------- */
@@ -871,29 +877,62 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
      Applies the change to a copy of the state, re-runs FIFO over everything (so back-dated
      edits/deletes re-flow correctly), refuses the change if any sale would be uncovered,
      then writes the record + every derived field that changed + the linked Poltsiko Begie entries. */
+  // Bilduma bakoitza zelan heldu dan: 0 ez, 1 cache-tik, 2 zerbitzaritik. Datu osoak barik ez da ezer idazten,
+  // FIFO datu partzialakaz kalkulatuko litzateke-eta. Cache-a nahikoa da gailuak datu osoak behin ikusi badauz.
+  var kargak = { erosketak: 0, salmentak: 0, dibidenduak: 0, eskudirue: 0, traspasoak: 0 };
+  function osorikIkusita(){ try { return localStorage.getItem("begiLuzeOsorik") === "1"; } catch (err){ return false; } }
+  function idazteko(){
+    var v = Object.keys(kargak).map(function(k){ return kargak[k]; });
+    return v.every(function(x){ return x === 2; }) || (v.every(function(x){ return x > 0; }) && osorikIkusita());
+  }
+  // Firestore-k mapen gakoak beste ordena batean itzuli leikez: eremuz eremu konparau, ez JSON testua.
+  function lotBerdinak(a, b){
+    a = a || []; b = b || [];
+    return a.length === b.length && a.every(function(x, i){
+      var y = b[i];
+      return x.erosketaId === y.erosketaId && x.erosketaData === y.erosketaData && Math.abs(num(x.kopurua) - num(y.kopurua)) < 1e-7 &&
+        r2(x.eskuratzeBalioa) === r2(y.eskuratzeBalioa) && r2(x.transmisioBalioa) === r2(y.transmisioBalioa);
+    });
+  }
+  function salmentaZaharkituta(s, r){ return s.irabazia !== r.irabazia || !lotBerdinak(s.lotBanaketa, r.lotBanaketa); }
+  function geratzenZaharkituta(e, g){ return e.geratzenKopurua === undefined || Math.abs(num(e.geratzenKopurua) - g) > EPS; }
+  // Bi gailutan sare barik idatzi bada, gordetako emaitzak zaharkituta geratu leikez.
+  function zaharkituak(f){
+    return S.salmentak.filter(function(s){ return salmentaZaharkituta(s, f.salm[s.id]); }).length +
+      S.erosketak.filter(function(e){ return geratzenZaharkituta(e, f.geratzen[e.id]); }).length;
+  }
+  // mota "berkalkulatu": erregistrorik aldatu barik, eratorritako eremuak bakarrik barriro idatzi.
   function aplikatuAldaketa(mota, id, data){
+    if (!idazteko()) throw new Error("Datuak kargetan dagoz oindino. Itxaron apur bat ta barriro egin.");
+    var berkalkulatu = mota === "berkalkulatu";
     var next = {
       erosketak: S.erosketak.slice(), salmentak: S.salmentak.slice(),
       dibidenduak: S.dibidenduak.slice(), eskudirue: S.eskudirue.slice(), traspasoak: S.traspasoak.slice()
     };
     var arrName = { erosketa: "erosketak", salmenta: "salmentak", dibidendua: "dibidenduak", eskudirue: "eskudirue", traspasoa: "traspasoak" }[mota];
-    var arr = next[arrName].filter(function(r){ return r.id !== id; });
-    if (data){ data.id = id; arr.push(data); }
-    next[arrName] = arr;
+    if (!berkalkulatu){
+      var arr = next[arrName].filter(function(r){ return r.id !== id; });
+      if (data){ data.id = id; arr.push(data); }
+      next[arrName] = arr;
+    }
 
     var batch = writeBatch(db);
     var katBehar = {};
 
-    if (mota === "erosketa" || mota === "salmenta" || mota === "traspasoa"){
+    if (berkalkulatu || mota === "erosketa" || mota === "salmenta" || mota === "traspasoa"){
       var f = kalkulatuFifo(next.erosketak, next.salmentak, next.traspasoak);
-      if (f.erroreak.length){
-        var er = f.erroreak[0];
+      // Lehendik egoan errore batek ez dau beste aldaketarik galarazten, okertzen ez bada.
+      var lehen = {};
+      kalkulatuFifo(S.erosketak, S.salmentak, S.traspasoak).erroreak.forEach(function(x){ lehen[x.id] = x.falta; });
+      var barriak = f.erroreak.filter(function(x){ return !(x.id !== id && lehen[x.id] !== undefined && x.falta <= lehen[x.id] + EPS); });
+      if (barriak.length){
+        var er = barriak[0];
         throw new Error("Ez dau unitate nahikorik: " + tkey(er.tikerra) + "-ren " + (er.traspasoa ? "traspasuek" : "salmentiek") + " (" + fmtData(er.data) + ") " + fmtNum(er.falta) + " unitate falta ditu.");
       }
       next.erosketak.forEach(function(e){
         var g = f.geratzen[e.id];
         if (e.id === id && mota === "erosketa"){ data.geratzenKopurua = g; return; }
-        if (e.geratzenKopurua === undefined || Math.abs(num(e.geratzenKopurua) - g) > EPS){
+        if (geratzenZaharkituta(e, g)){
           batch.update(doc(db, KOL.erosketa, e.id), { geratzenKopurua: g });
         }
       });
@@ -911,7 +950,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
           }
           return;
         }
-        if (s.irabazia !== r.irabazia || JSON.stringify(s.lotBanaketa || []) !== JSON.stringify(r.lotBanaketa)){
+        if (salmentaZaharkituta(s, r)){
           var bialdu = pbBialdu(s);
           batch.update(doc(db, KOL.salmenta, s.id), { lotBanaketa: r.lotBanaketa, irabazia: r.irabazia, poltsikoBegieMugimenduId: bialdu ? pbId : null });
           if (bialdu){
@@ -935,7 +974,9 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
       }
     }
 
-    if (data){
+    if (berkalkulatu){
+      // erregistro nagusirik ez
+    } else if (data){
       var clean = Object.assign({}, data); delete clean.id;
       batch.set(doc(db, KOL[mota], id), clean);
     } else {
@@ -1025,11 +1066,37 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     setTimeout(function(){
       renderQueued = false;
       var D = kalkulatuDana();
-      renderZorroa(D); renderHistoria(); renderErrenta(D); renderEzarpenak(); renderDatalist(D);
+      renderZorroa(D); renderHistoria(D); renderErrenta(D); renderEzarpenak(); renderDatalist(D);
     }, 0);
   }
 
   function izenaLaburra(p){ return p.izena || p.tikerra; }
+
+  // Saveback-aren zati bat inbertituta dago oindino, bestea salduta. Brokerrak 1-3 egunera erosten dau ETFa:
+  // plataforma bereko hurrengo 5 egunetako ETF erosketetatik geratzen dan kostuaren proportzioa erabilten da.
+  function savebackBanatu(D){
+    var barruan = 0, guztira = 0;
+    S.dibidenduak.filter(isSaveback).forEach(function(d){
+      var n = dibidenduNetoaEur(d), kostua = 0, geratzen = 0;
+      D.fifo.lotak.forEach(function(l){
+        if (!d.data || l.traspasoId || !l.e || l.e.klase !== "ETF" || l.plataforma !== (d.plataforma || "") || l.data < d.data || l.data > addDays(d.data, 5)) return;
+        kostua += l.kostua; geratzen += D.fifo.kostuGeratzen[l.id];
+      });
+      guztira += n; barruan += kostua > 0 ? n * geratzen / kostua : n;
+    });
+    return { barruan: r2(barruan), salduta: r2(guztira - barruan) };
+  }
+
+  // Datuetako arazoak: unitate falta, data barik, zaharkituta
+  function datuAbisuak(D){
+    var html = D.fifo.erroreak.map(function(e){
+      return '<div class="warn">' + escapeHtml(tkey(e.tikerra)) + ': ' + (e.traspasoa ? "traspasuan" : "salmentan") + ' (' + fmtData(e.data) + ') ' + fmtNum(e.falta) + ' unitate falta dira. Begiratu Historian.</div>';
+    }).join("");
+    var barik = allRecords().filter(function(x){ return !x.r.data; }).length;
+    if (barik) html += '<div class="warn">' + barik + ' mugimendu data barik. Zabaldu Historian ta ipini data.</div>';
+    if (!D.fifo.erroreak.length && !barik && idazteko() && zaharkituak(D.fifo)) html += '<div class="warn">Gordetako emaitza batzuk zaharkituta dagoz. <button class="btn btn-small" type="button" data-berkalkulatu>Barriro kalkulau</button></div>';
+    return html;
+  }
 
   function renderZorroa(D){
     if (!kargatuta) return;   // lehenengo datuak heldu arte, HTMLko eskeletoa ikusgai
@@ -1044,9 +1111,11 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     var errealizatua = r2(ps.reduce(function(a, p){ return a + p.errealizatua; }, 0));
     // Saveback (Trade Republic's money) is reinvested into the holdings, so "invested" shows only Josu's own money
     // and Saveback's gain lives in the value difference; it is left out of the income line to avoid counting it twice.
-    var savebackNetoa = r2(Math.min(inbertituta, S.dibidenduak.filter(isSaveback).reduce(function(a, d){ return a + dibidenduNetoaEur(d); }, 0)));
+    // Once the ETF bought with it is sold, that Saveback is no longer invested: it moves to the income line.
+    var sb = savebackBanatu(D);
+    var savebackNetoa = r2(Math.min(inbertituta, sb.barruan));
     var zureDirue = r2(inbertituta - savebackNetoa);
-    var etekinak = r2(S.dibidenduak.filter(function(d){ return !isSaveback(d); }).reduce(function(a, d){ return a + dibidenduNetoaEur(d); }, 0));
+    var etekinak = r2(sb.salduta + S.dibidenduak.filter(function(d){ return !isSaveback(d); }).reduce(function(a, d){ return a + dibidenduNetoaEur(d); }, 0));
     var aldea = r2(balioa - zureDirue);
     var saldutakuek = ps.filter(function(p){ return p.salmentaNetoa !== 0; }).sort(function(a, b){ return a.errealizatua - b.errealizatua; });
 
@@ -1078,7 +1147,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     var posKol = {};
     ireki.filter(function(p){ return balioOf(p) > 0; }).forEach(function(p, i){ posKol[p.tikerra] = i < 5 ? DONUT_KOLOREAK[i] : KOLORE_GRISA; });
     var aldePct = zureDirue > 0 ? aldea / zureDirue : null;
-    $("hero").innerHTML =
+    $("hero").innerHTML = datuAbisuak(D) +
       '<div class="hero-kutxa hero-nagusia">' +
         (aldePct === null ? "" : eraztuna(aldePct)) +
         '<div class="hero-nagusia-info"><div class="hl">Oiñ dana salduko bazendun</div>' +
@@ -1112,7 +1181,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     var maxPl = 0.01;
     ikusgai.forEach(function(p){ if (p.latentea !== null && p.kostua > 0) maxPl = Math.max(maxPl, Math.abs(p.latentea / p.kostua)); });
     el.innerHTML = '<div class="panel zerrenda">' + ikusgai.map(function(p){
-      var pr = p.prezioa, old = !pr || dayDiff(String(pr.data).slice(0,10), todayStr()) > 7;
+      var pr = p.prezioa, old = !pr || !(dayDiff(String(pr.data).slice(0,10), todayStr()) <= 7);
       var pisua = balioa > 0 ? Math.max(0, balioOf(p) / balioa) : 0;
       return '<div class="pos-card" role="button" tabindex="0" data-t="' + escapeHtml(p.tikerra) + '" style="box-shadow:inset 3px 0 0 ' + (posKol[p.tikerra] || KOLORE_GRISA) + '">' +
         '<div class="info"><div class="nm">' + escapeHtml(izenaLaburra(p)) + '</div>' +
@@ -1136,8 +1205,8 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     return out;
   }
 
-  function renderHistoria(){
-    var el = document.getElementById("histList");
+  function renderHistoria(D){
+    var el = document.getElementById("histList"), F = (D || kalkulatuDana()).fifo;
     if (!kargatuta){ el.innerHTML = '<div class="panel zerrenda"><div class="skel-errenkada"></div><div class="skel-errenkada"></div><div class="skel-errenkada"></div></div>'; return; }
     var guztiak = allRecords();
     if (!guztiak.length){ el.innerHTML = '<div class="panel empty"><b>Ez dau mugimendurik</b>Erosketak, salmentak ta dibidenduek hemen agertuko dire.<br><button class="btn btn-primary" type="button" data-barrie="erosketa">Erosketa gehitu</button></div>'; return; }
@@ -1150,11 +1219,12 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
         chip = '<span class="chip chip-erosketa">Erosketa</span>';
         amount = '<span>' + fmtEuro(-erosketaKostua(r)) + '</span>';
         sub = fmtNum(r.kopurua) + " × " + fmtMoney(r.prezioa, r.txanpona);
-        if (num(r.geratzenKopurua) < num(r.kopurua) - EPS) sub += " · geratzen: " + fmtNum(r.geratzenKopurua);
+        if (F.geratzen[r.id] < num(r.kopurua) - EPS) sub += " · geratzen: " + fmtNum(F.geratzen[r.id]);
       } else if (x.mota === "salmenta"){
         title = tkey(r.tikerra) + (izenaOf(r.tikerra) ? " · " + izenaOf(r.tikerra) : "");
         chip = '<span class="chip chip-salmenta">Salmenta</span>';
-        amount = '<span class="' + cls(r.irabazia) + '">' + fmtEuro(r.irabazia, true) + '</span>';
+        var irab = F.salm[r.id].irabazia;
+        amount = '<span class="' + cls(irab) + '">' + fmtEuro(irab, true) + '</span>';
         sub = fmtNum(r.kopurua) + " × " + fmtMoney(r.salmentaPrezioa, r.txanpona);
       } else if (x.mota === "dibidendua"){
         title = r.mota === "Korritua" ? "Korritua" + (r.tikerra ? " · " + tkey(r.tikerra) : "") : "Dibidendua · " + tkey(r.tikerra);
@@ -1207,9 +1277,10 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
   }
 
   /* ---------- Errenta (Spanish tax return helper) ----------
-     Groups the year's data the way Renta Web asks for it: listed shares vs. IIC (funds and ETFs),
+     Groups the year's data for the Bizkaia return (Renta Bizkaia): listed shares vs. IIC (funds and ETFs),
      then interest, dividends and other capital income, with checks that need a human look. */
-  function addMonths(iso, n){ var d = new Date(iso + "T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0,10); }
+  function addMonths(iso, n){ var d = new Date(iso + "T12:00:00Z"); var eg = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n);
+    d.setUTCDate(Math.min(eg, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate())); return d.toISOString().slice(0,10); }
   function klaseOf(tikerra){
     var k = tkey(tikerra), best = null;
     S.erosketak.forEach(function(e){ if (tkey(e.tikerra) === k && (!best || e.data > best.data)) best = e; });
@@ -1220,30 +1291,67 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     if (d.mota === "Dibidendua") return "dibidenduak";
     return /saveback|promocion|promozio/i.test(d.oharra || "") ? "besteak" : "interesak";
   }
-  // Loss on a sale is not deductible now if homogeneous units were bought within 2 months
-  // (1 year for unlisted funds) before or after it and are still held after the sale.
-  function arauaHausten(s, r){
-    if (!r || r.irabazia >= 0) return false;
-    var k = tkey(s.tikerra), hil = klaseOf(s.tikerra) === "Fondo" ? 12 : 2;
-    var from = addMonths(s.data, -hil), to = addMonths(s.data, hil), kontsumitua = {};
-    r.lotBanaketa.forEach(function(b){ kontsumitua[b.erosketaId] = (kontsumitua[b.erosketaId] || 0) + b.kopurua; });
-    return S.erosketak.some(function(e){
-      return tkey(e.tikerra) === k && e.data >= from && e.data <= to && (e.data > s.data || num(e.kopurua) - (kontsumitua[e.id] || 0) > EPS);
+  // NF 13/2013 art. 43 g) and h): a loss does not count now if homogeneous units were bought within 2 months
+  // (1 year for unlisted funds) before or after the sale and are still held. It counts later, as those units are sold.
+  // Only the part covered by repurchased units is deferred, and each repurchased unit defers one sold unit.
+  // Returns per sale id: atz = loss deferred by that sale, berr = older deferred loss released by that sale.
+  function galeraAtzeratuak(f){
+    var rem = {}, blok = {}, atz = {}, berr = {};
+    f.lotak.forEach(function(l){ rem[l.id] = l.kopurua; blok[l.id] = { unit: 0, zenbat: 0 }; });
+    f.egunkaria.forEach(function(ev){
+      ev.hartuak.forEach(function(h){
+        var b = blok[h.id], lehen = rem[h.id], zati;
+        rem[h.id] = rq(lehen - h.kop);
+        if (!(b.zenbat > 0)) return;
+        zati = rem[h.id] <= EPS ? 1 : h.kop / lehen;
+        var x = r2(b.zenbat * zati), u = b.unit * zati;
+        b.zenbat = r2(b.zenbat - x); b.unit -= u;
+        if (ev.saldu) berr[ev.r.id] = r2((berr[ev.r.id] || 0) + x);
+        else if (blok[h.berria]){ blok[h.berria].zenbat = r2(blok[h.berria].zenbat + x); blok[h.berria].unit += u * h.berriaKop / h.kop; }
+      });
+      if (!ev.saldu || !ev.r.data || !(ev.dena > 0)) return;
+      var irab = f.salm[ev.r.id].irabazia;
+      if (irab >= 0) return;
+      var hil = klaseOf(ev.k) === "Fondo" ? 12 : 2, nondik = addMonths(ev.r.data, -hil), nora = addMonths(ev.r.data, hil), behar = ev.dena, zatiak = [];
+      f.lotak.filter(function(l){ return l.tikerra === ev.k && l.eskuragarri >= nondik && l.eskuragarri <= nora; }).sort(lotOrdena).forEach(function(l){
+        var u = Math.min(behar, rem[l.id] - blok[l.id].unit);
+        if (u > EPS){ behar = rq(behar - u); zatiak.push({ b: blok[l.id], u: u }); }
+      });
+      if (!zatiak.length) return;
+      var dana = r2(-irab * (ev.dena - behar) / ev.dena), banatuta = 0;
+      zatiak.forEach(function(z, i){
+        var x = i === zatiak.length - 1 ? r2(dana - banatuta) : r2(dana * z.u / (ev.dena - behar));
+        banatuta = r2(banatuta + x); z.b.zenbat = r2(z.b.zenbat + x); z.b.unit += z.u;
+      });
+      atz[ev.r.id] = dana;
     });
+    return { atz: atz, berr: berr };
   }
-  // One row per stock/fund (sales) or per broker+kind (income): the totals Renta Web asks for, nothing more.
+  // NF 13/2013 art. 9.24: share dividends are exempt up to 1,500 EUR a year. Not for funds/ETFs, nor for shares bought
+  // in the 2 months before the payment when homogeneous shares are sold in the 2 months after it.
+  var DIBIDENDU_SALBUESPENA = 1500;
+  function salbuetsiLeike(d, D){
+    if (d.mota !== "Dibidendua" || !d.data || klaseOf(d.tikerra) !== "Akzioa") return false;
+    var k = tkey(d.tikerra), nondik = addMonths(d.data, -2), nora = addMonths(d.data, 2);
+    return !(D.fifo.lotak.some(function(l){ return l.tikerra === k && l.eskuragarri >= nondik && l.eskuragarri <= d.data; }) &&
+      S.salmentak.some(function(s){ return tkey(s.tikerra) === k && s.data > d.data && s.data <= nora; }));
+  }
+  // Atxikipenaren zein zati dan atzerrikoa (ezin da Bizkaiko atxikipen moduen kendu)
+  function atzerrianEur(d){ return r2(Math.min(num(d.atxikipenaAtzerrian), num(d.atxikipena)) * tasa(d)); }
+  // One row per stock/fund (sales) or per broker+kind (income): the totals the return asks for, nothing more.
   function errentaDatuak(y, D){
-    var salm = {}, et = {}, div = {}, netoBakarrik = 0, abisuak = [];
+    var salm = {}, et = {}, div = {}, netoBakarrik = 0, abisuak = [], atzeratuak = galeraAtzeratuak(D.fifo).atz;
     function gehitu(map, key, base, f){ (map[key] = map[key] || Object.assign({}, base)); f(map[key]); }
     S.salmentak.filter(function(s){ return s.data.slice(0,4) === y; }).forEach(function(s){
       var r = D.fifo.salm[s.id] || { lotBanaketa: [], irabazia: 0 }, k = tkey(s.tikerra);
       gehitu(salm, k, { tikerra: k, izena: izenaOf(k) || k, iic: klaseOf(k) !== "Akzioa", transmisioa: 0, eskuratzea: 0 }, function(x){
         r.lotBanaketa.forEach(function(b){ x.transmisioa = r2(x.transmisioa + b.transmisioBalioa); x.eskuratzea = r2(x.eskuratzea + b.eskuratzeBalioa); });
       });
-      if (arauaHausten(s, r)) abisuak.push((izenaOf(k) || k) + ": galerie ezin da aurten kendu (bi hilabeteko araua).");
+      if (atzeratuak[s.id]) abisuak.push((izenaOf(k) || k) + " (" + fmtData(s.data) + "): galeratik " + fmtEuro(atzeratuak[s.id]) + " ezin da oindino kendu (" + (klaseOf(k) === "Fondo" ? "urtebeteko" : "bi hilabeteko") + " araua). Barriro erositako unitateak saltzean kenduko da.");
     });
     S.dibidenduak.filter(function(d){ return d.data.slice(0,4) === y; }).forEach(function(d){
       if (/^netoa/i.test(d.oharra || "")) netoBakarrik++;
+      if (d.mota === "Dibidendua" && num(d.atxikipena) > 0 && d.atxikipenaAtzerrian == null && !(looksLikeIsin(tkey(d.tikerra)) && /^ES/.test(tkey(d.tikerra)))) abisuak.push((izenaOf(d.tikerra) || tkey(d.tikerra)) + " (" + fmtData(d.data) + "): ipini atxikipenaren zein zati dan atzerrikoa. Oiñ dana hemengo atxikipen moduen kontetan da.");
       var add = function(x){ x.gordina = r2(x.gordina + dibidenduGordinaEur(d)); x.atxikipena = r2(x.atxikipena + dibidenduAtxikiEur(d)); };
       if (d.mota === "Dibidendua"){ var k = tkey(d.tikerra); gehitu(div, k, { izena: izenaOf(k) || k, tikerra: k, gordina: 0, atxikipena: 0 }, add); return; }
       var mota = /saveback/i.test(d.oharra || "") ? "Saveback" : /promocion|promozio/i.test(d.oharra || "") ? "promozioa" : "interesak";
@@ -1257,7 +1365,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
   function batu(rows, f){ return r2(rows.reduce(function(a, x){ return a + f(x); }, 0)); }
 
   // Bizkaia (Hacienda Foral) savings-base scale. 2026+: NF 2/2025 (9 brackets 19-28%); up to 2025: old 5-bracket scale 20-25%.
-  // Both tables come from secondary sources (guiafiscal.es, mapafiscal.es), not checked against the BOB.
+  // Both checked on 2026-12-24 against art. 76 in the consolidated NF 13/2013 on bizkaia.eus (texts of 18/09/2025 and 01/01/2026).
   var AURREZKI_TARIFA_2026 = [[7500, 0.19], [15000, 0.20], [30000, 0.22], [50000, 0.24], [90000, 0.255], [120000, 0.26], [240000, 0.265], [300000, 0.27], [Infinity, 0.28]];
   var AURREZKI_TARIFA_LEHENA = [[2500, 0.20], [10000, 0.21], [15000, 0.22], [30000, 0.23], [Infinity, 0.25]];
   function zergaAurrezkia(b, urtea){
@@ -1267,15 +1375,29 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
   }
   // Bizkaia (NF 13/2013 art. 66): capital gains/losses (G) offset only each other, capital income (R) only each other,
   // NO cross-offset and no % limit. A negative balance carries forward 4 years against the same type only.
-  function konpentsazioa(urtea, D){
-    var G = {}, R = {}, A = {}, y0 = Number(urtea);
-    S.salmentak.forEach(function(s){ var y = s.data.slice(0,4), r = D.fifo.salm[s.id]; G[y] = r2((G[y] || 0) + (r ? r.irabazia : 0)); });
-    S.dibidenduak.forEach(function(d){ var y = d.data.slice(0,4); R[y] = r2((R[y] || 0) + dibidenduGordinaEur(d)); A[y] = r2((A[y] || 0) + dibidenduAtxikiEur(d)); });
+  // gehigarria: extra gain added to that year, to estimate the tax of a simulated sale.
+  function konpentsazioa(urtea, D, gehigarria){
+    var G = {}, R = {}, A = {}, y0 = Number(urtea), atz = {}, berr = {}, salb = {}, salbGai = {}, atzer = {}, gal = galeraAtzeratuak(D.fifo);
+    function gehi(m, y, x){ m[y] = r2((m[y] || 0) + x); }
+    if (gehigarria) G[y0] = gehigarria;
+    S.salmentak.forEach(function(s){
+      if (!s.data) return;
+      var y = s.data.slice(0,4), r = D.fifo.salm[s.id];
+      gehi(G, y, r ? r.irabazia : 0); gehi(atz, y, gal.atz[s.id] || 0); gehi(berr, y, gal.berr[s.id] || 0);
+    });
+    S.dibidenduak.forEach(function(d){
+      if (!d.data) return;
+      var y = d.data.slice(0,4), kanpo = atzerrianEur(d);
+      gehi(R, y, dibidenduGordinaEur(d)); gehi(A, y, dibidenduAtxikiEur(d) - kanpo);
+      if (salbuetsiLeike(d, D)) gehi(salbGai, y, dibidenduGordinaEur(d));
+      if (kanpo > 0) (atzer[y] = atzer[y] || []).push({ zerga: kanpo, gordina: dibidenduGordinaEur(d), gai: salbuetsiLeike(d, D) });
+    });
+    Object.keys(salbGai).forEach(function(y){ salb[y] = Math.min(DIBIDENDU_SALBUESPENA, salbGai[y]); });
     var hasi = Math.min.apply(null, Object.keys(G).concat(Object.keys(R)).map(Number).concat([y0]));
     var pendG = [], pendR = [], out = null;
     function bizirik(p, y){ return p.urtea >= y - 4 && p.zenbat > 0.004; }
     for (var y = hasi; y <= y0; y++){
-      var g = G[y] || 0, r = R[y] || 0, aurrekoak = 0, x;
+      var g = r2((G[y] || 0) + (atz[y] || 0) - (berr[y] || 0)), r = r2((R[y] || 0) - (salb[y] || 0)), aurrekoak = 0, x;
       pendG = pendG.filter(function(p){ return bizirik(p, y); });
       pendR = pendR.filter(function(p){ return bizirik(p, y); });
       pendG.forEach(function(p){ x = Math.min(p.zenbat, Math.max(g, 0)); g -= x; p.zenbat -= x; aurrekoak += x; });
@@ -1284,8 +1406,14 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
       if (r < 0){ pendR.push({ urtea: y, zenbat: -r }); r = 0; }
       if (y === y0){
         var oinarria = r2(g + r), zerga = zergaAurrezkia(oinarria, y), atx = A[y] || 0;
+        // Art. 92.1: the lower of the tax paid abroad and the average savings rate on that income (its non-exempt part)
+        var batez = oinarria > 0 ? Math.round(zerga / oinarria * 1e4) / 1e4 : 0, zergapean = salbGai[y] > 0 ? 1 - salb[y] / salbGai[y] : 1;
+        var kanpokoa = 0, kanpoOinarria = 0;
+        (atzer[y] || []).forEach(function(d){ var z = d.gai ? zergapean : 1; kanpokoa += z > 0 ? d.zerga : 0; kanpoOinarria += d.gordina * z; });
+        var kenkaria = r2(Math.min(kanpokoa, kanpoOinarria * batez, zerga));
         out = { G: G[y] || 0, R: R[y] || 0, gurutze: 0, aurrekoak: r2(aurrekoak), oinarria: oinarria, zerga: zerga,
-          atxikita: r2(atx), aldea: r2(zerga - atx),
+          atzeratua: atz[y] || 0, berreskuratua: berr[y] || 0, salbuetsia: salb[y] || 0, kenkaria: kenkaria,
+          atxikita: r2(atx), aldea: r2(zerga - kenkaria - atx),
           pendiente: pendG.concat(pendR).filter(function(p){ return p.zenbat > 0.004; }).map(function(p){ return { urtea: p.urtea, zenbat: r2(p.zenbat), muga: p.urtea + 4 }; }) };
       }
     }
@@ -1299,13 +1427,17 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     return '<div class="panel" style="padding:12px 14px;margin-bottom:16px"><h3 style="font-size:1rem;margin-bottom:6px">Laburpena (zenbatetsia)</h3>' + barra + '<div class="mini-list">' +
       row('<i class="puntu" style="background:var(--accent)"></i>Salmentak', fmtEuro(K.G, true), cls(K.G)) +
       row('<i class="puntu" style="background:var(--accent-2)"></i>Interes, dibidendu ta besteak (gordina)', fmtEuro(K.R, true)) +
+      (K.atzeratua ? row("Oindino kendu ezin dan galera (barriro erosita)", fmtEuro(K.atzeratua, true)) : "") +
+      (K.berreskuratua ? row("Lehen atzeratutako galera, oiñ kenduta", fmtEuro(-K.berreskuratua)) : "") +
+      (K.salbuetsia ? row("Dibidendu salbuetsiak (urtean 1.500 € arte)", fmtEuro(-K.salbuetsia)) : "") +
       (K.aurrekoak ? row("Aurreko urteetako galerak aplikauta", fmtEuro(K.aurrekoak)) : "") +
       row("Zerga-oinarria", fmtEuro(K.oinarria)) +
       row("Zerga zenbatetsia", fmtEuro(K.zerga)) +
+      (K.kenkaria ? row("Atzerrian ordaindutako zerga", fmtEuro(-K.kenkaria)) : "") +
       row("Atxikita jada", fmtEuro(K.atxikita)) +
       row("<b>" + (K.aldea > 0 ? "Ordaintzeko" : "Itzultzeko") + "</b>", "<b>" + fmtEuro(Math.abs(K.aldea)) + "</b>", K.aldea > 0 ? "neg" : "pos") +
       K.pendiente.map(function(p){ return row("Hurrengo urteetarako galerak (" + p.urtea + "koak, " + p.muga + " arte)", fmtEuro(p.zenbat)); }).join("") +
-      '</div><div class="hint">Bizkaiko Ogasun Foralaren arauak: salmentetako galerak salmentetako irabaziekin bakarrik konpentsetan dira (4 urtez), ez interesekin. Aurrezkiaren zatia bakarrik; azken emaitza zure errenta osoaren araberakoa da. Zerga-tarteak ez dira BOBekin egiaztatu.</div></div>';
+      '</div><div class="hint">Bizkaiko Ogasun Foralaren arauak: salmentetako galerak salmentetako irabaziekin bakarrik konpentsetan dira (4 urtez), ez interesekin. Aurrezkiaren zatia bakarrik; azken emaitza zure errenta osoaren araberakoa da. Zerga-tarteak ta arauak 13/2013 Foru Arauaren testutik hartuta dagoz (2026-01-01eko bertsiñoa).</div></div>';
   }
 
   function renderErrenta(D){
@@ -1313,7 +1445,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     S.salmentak.forEach(function(s){ years[s.data.slice(0,4)] = 1; });
     S.dibidenduak.forEach(function(d){ years[d.data.slice(0,4)] = 1; });
     years[todayStr().slice(0,4)] = 1;
-    var ys = Object.keys(years).sort().reverse();
+    var ys = Object.keys(years).filter(function(y){ return /^\d{4}$/.test(y); }).sort().reverse();
     var sel = $("taxYear"), cur = sel.value;
     sel.innerHTML = ys.map(function(y){ return '<option value="' + y + '">' + y + '</option>'; }).join("");
     if (cur && ys.indexOf(cur) >= 0) sel.value = cur;
@@ -1338,10 +1470,10 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     }
     $("errentaBody").innerHTML = konpentsazioPanela(y, D) +
       E.abisuak.map(function(a){ return '<div class="warn">' + escapeHtml(a) + '</div>'; }).join("") +
-      salmentaTaula("Akzioak", "Renta Web: Ganancias y pérdidas → Acciones negociadas", E.akzioak) +
-      salmentaTaula("Fondoak ta ETFak", "Renta Web: Ganancias y pérdidas → Fondos de inversión (IIC)", E.iic) +
-      etekinTaula("Interesak ta beste etekinak", "Renta Web: Capital mobiliario → Intereses", E.etekinak) +
-      etekinTaula("Dibidenduak", "Renta Web: Capital mobiliario → Dividendos", E.dibidenduak);
+      salmentaTaula("Akzioak", "Renta Bizkaia: ganancias y pérdidas patrimoniales, acciones", E.akzioak) +
+      salmentaTaula("Fondoak ta ETFak", "Renta Bizkaia: ganancias y pérdidas patrimoniales, fondos y ETF", E.iic) +
+      etekinTaula("Interesak ta beste etekinak", "Renta Bizkaia: capital mobiliario, intereses", E.etekinak) +
+      etekinTaula("Dibidenduak", "Renta Bizkaia: capital mobiliario, dividendos", E.dibidenduak);
   }
 
   function renderEzarpenak(){
@@ -1379,11 +1511,13 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     var opts = { includeMetadataChanges: true };
     [["erosketak", KOL.erosketa], ["salmentak", KOL.salmenta], ["dibidenduak", KOL.dibidendua], ["eskudirue", KOL.eskudirue], ["traspasoak", KOL.traspasoa]].forEach(function(pair){
       onSnapshot(collection(db, pair[1]), opts, function(snap){
-        S[pair[0]] = snap.docs.map(function(d){ var x = d.data(); x.id = d.id; return x; });
+        S[pair[0]] = snap.docs.map(function(d){ var x = d.data(); x.id = d.id; if (!dataOna(x.data)) x.data = ""; return x; });
+        kargak[pair[0]] = snap.metadata.fromCache ? Math.max(1, kargak[pair[0]]) : 2;
+        if (Object.keys(kargak).every(function(k){ return kargak[k] === 2; })) try { localStorage.setItem("begiLuzeOsorik", "1"); } catch (err){}
         syncPending[pair[0]] = snap.metadata.hasPendingWrites;
         if (pair[0] === "erosketak" && (!snap.metadata.fromCache || snap.docs.length)) kargatuta = true;
         renderAll(); renderSyncStatus();
-      }, function(err){ console.error("Sinkronizazio errorea (" + pair[1] + "):", err); });
+      }, function(err){ kargak[pair[0]] = 0; console.error("Sinkronizazio errorea (" + pair[1] + "):", err); toast("Ezin izan dira datuak kargau."); });
     });
     onSnapshot(collection(db, KOL_PREZIOAK), opts, function(snap){
       var m = {}; snap.docs.forEach(function(d){ m[d.id] = d.data(); });
@@ -1396,6 +1530,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     }, function(err){ console.error("Sinkronizazio errorea (PB config):", err); });
     onSnapshot(doc(db, "begiLuze", "konfig"), opts, function(snap){
       var d = snap.exists() ? snap.data() : {};
+      konfigKargatuta = snap.exists() || !snap.metadata.fromCache;
       S.konfig = {
         plataformak: d.plataformak && d.plataformak.length ? d.plataformak : DEFAULT_PLATAFORMAK.slice(),
         twelveDataGakoa: d.twelveDataGakoa || "",
@@ -1408,7 +1543,13 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
   }
   // Gailu barrian offline ta cache barik: 4 s barru eskeletoa kendu ta egoera hutsa erakutsi
   setTimeout(function(){ if (!kargatuta){ kargatuta = true; renderAll(); } }, 4000);
-  function saveKonfig(patch){ return setDoc(doc(db, "begiLuze", "konfig"), patch, { merge: true }); }
+  // Konfigurazinoa heldu baino lehen ez idatzi: plataforma zerrenda lehenetsiagaz zapalduko litzateke.
+  var konfigKargatuta = false;
+  function saveKonfig(patch){
+    if (!konfigKargatuta){ toast("Datuak kargetan dagoz oindino. Itxaron apur bat ta barriro egin."); return false; }
+    setDoc(doc(db, "begiLuze", "konfig"), patch, { merge: true }).catch(function(err){ alert("Ezin izan da gorde: " + err.message); });
+    return true;
+  }
 
   /* ---------- Twelve Data ---------- */
   function tdGet(path, params){
@@ -1441,7 +1582,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     ireki.forEach(function(k){
       var s = tkey(prezioDoc(k).apiSinboloa || k);
       if (!prezioDoc(k).apiSinboloa && looksLikeIsin(s)){ saltatuak.push(k); return; }
-      sinboloak[s] = k;
+      (sinboloak[s] = sinboloak[s] || []).push(k);
     });
     var syms = Object.keys(sinboloak);
     btn.disabled = true; btn.textContent = "Eguneratzen...";
@@ -1455,17 +1596,20 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
         if (!q || q.status === "error" || q.code || !(num(q.close) > 0)){ huts.push(sym); return; }
         var n = normQuote(num(q.close), q.currency);
         ccys[n.txanpona] = true;
-        batch.set(doc(db, KOL_PREZIOAK, docKey(sinboloak[sym])), {
-          apiPrezioa: n.prezioa, apiTxanpona: n.txanpona, apiData: String(q.datetime || todayStr()).slice(0,10), apiEguneratua: nowIso()
-        }, { merge: true });
-        ondo++;
+        // Datarik ez badator hutsik geratzen da ("prezio zarra"), ez gaurko datagaz
+        var pData = String(q.datetime || "").slice(0,10);
+        sinboloak[sym].forEach(function(k){
+          batch.set(doc(db, KOL_PREZIOAK, docKey(k)), {
+            apiPrezioa: n.prezioa, apiTxanpona: n.txanpona, apiData: dataOna(pData) ? pData : "", apiEguneratua: nowIso()
+          }, { merge: true });
+          ondo++;
+        });
       });
       ireki.forEach(function(k){ var e = egungoPrezioa(k); if (e) ccys[e.txanpona] = true; });
       var fxSyms = Object.keys(ccys).filter(function(c){ return c !== "EUR"; });
-      return batch.commit().then(function(){
-        if (!fxSyms.length) return null;
-        return tdGet("price", { symbol: fxSyms.map(function(c){ return "EUR/" + c; }).join(",") });
-      }).then(function(fj){
+      // commit() ez da itxaroten: sare barik ez litzateke inoiz amaituko
+      if (ondo) batch.commit().catch(function(err){ alert("Ezin izan dira prezioak gorde: " + err.message); });
+      return (fxSyms.length ? tdGet("price", { symbol: fxSyms.map(function(c){ return "EUR/" + c; }).join(",") }).catch(function(){ return {}; }) : Promise.resolve(null)).then(function(fj){
         var fx = {}, at = nowIso();
         if (fj){
           fxSyms.forEach(function(c){
@@ -1474,7 +1618,11 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
             else huts.push("EUR/" + c);
           });
         }
-        return saveKonfig({ fx: fx, prezioakEguneratuta: at });
+        // Data bakarrik prezioren bat benetan barritu bada; fx hutsak gordetako tasak ezabatuko leukez
+        var patch = {};
+        if (ondo) patch.prezioakEguneratuta = at;
+        if (Object.keys(fx).length) patch.fx = fx;
+        if (Object.keys(patch).length) saveKonfig(patch);
       });
     }).then(function(){
       var msg = ondo + " prezio eguneratuta";
@@ -1553,7 +1701,8 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
       var dm = getSeg("segDibMota");
       return Object.assign(base, {
         mota: dm, tikerra: tkey($("fTikerra").value) || null,
-        zenbatekoBorobila: zenb("fBorobila"), atxikipena: zenb("fAtxikipena")
+        zenbatekoBorobila: zenb("fBorobila"), atxikipena: zenb("fAtxikipena"),
+        atxikipenaAtzerrian: $("fAtzerrian").value.trim() ? zenb("fAtzerrian") : null
       });
     }
     return Object.assign(base, { mota: getSeg("segEskMota"), zenbatekoa: zenb("fZenbatekoa") });
@@ -1614,7 +1763,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     setSeg("segDibMota", rec && mota === "dibidendua" ? rec.mota : "Dibidendua");
     setSeg("segEskMota", rec && mota === "eskudirue" ? rec.mota : "Aportazioa");
     rec = rec || {};
-    $("fData").value = rec.data || todayStr();
+    $("fData").value = rec.data || (editing ? "" : todayStr());
     fillSelect($("fPlataforma"), S.konfig.plataformak, rec.plataforma || S.konfig.plataformak[0]);
     fillSelect($("fTxanpona"), TXANPONAK, rec.txanpona || "EUR");
     $("fTikerra").value = rec.tikerra || "";
@@ -1624,6 +1773,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     $("fPrezioa").value = mota === "salmenta" ? (rec.salmentaPrezioa != null ? idatziZenbakia(rec.salmentaPrezioa) : "") : (rec.prezioa != null ? idatziZenbakia(rec.prezioa) : "");
     $("fBorobila").value = rec.zenbatekoBorobila != null ? idatziZenbakia(rec.zenbatekoBorobila) : "";
     $("fAtxikipena").value = rec.atxikipena ? idatziZenbakia(rec.atxikipena) : "";
+    $("fAtzerrian").value = rec.atxikipenaAtzerrian != null ? idatziZenbakia(rec.atxikipenaAtzerrian) : "";
     $("fZenbatekoa").value = rec.zenbatekoa != null ? idatziZenbakia(rec.zenbatekoa) : "";
     $("fTasa").value = rec.eurTrukeTasa != null ? idatziZenbakia(rec.eurTrukeTasa) : "";
     $("fKomisioa").value = rec.komisioa ? idatziZenbakia(rec.komisioa) : "";
@@ -1686,6 +1836,13 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     if (a.plataforma && S.konfig.plataformak.indexOf(a.plataforma) >= 0) $("fPlataforma").value = a.plataforma;
   }
   $("fab").addEventListener("click", function(){ berriaIreki(); });
+  $("hero").addEventListener("click", function(e){
+    if (!e.target.closest("[data-berkalkulatu]")) return;
+    try {
+      aplikatuAldaketa("berkalkulatu", null, null).catch(function(err){ alert("Ezin izan da gorde: " + err.message); });
+      toast("Barriro kalkulauta");
+    } catch (err){ toast(err.message); }
+  });
   document.addEventListener("click", function(e){
     var b = e.target.closest("[data-barrie]"); if (b) berriaIreki(b.getAttribute("data-barrie"));
   });
@@ -1714,7 +1871,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     }
     updatePreview();
   });
-  ["fKopurua", "fPrezioa", "fBorobila", "fAtxikipena", "fZenbatekoa", "fTasa", "fKomisioa", "fGastuak", "fTikerra", "fNora", "fKopIrten", "fKopSartu", "fBalioa"].forEach(function(id){
+  ["fKopurua", "fPrezioa", "fBorobila", "fAtxikipena", "fAtzerrian", "fZenbatekoa", "fTasa", "fKomisioa", "fGastuak", "fTikerra", "fNora", "fKopIrten", "fKopSartu", "fBalioa"].forEach(function(id){
     $(id).addEventListener("input", updatePreview);
   });
   $("fNondik").addEventListener("change", updatePreview);
@@ -1735,6 +1892,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     if (mota === "salmenta" && !(d.salmentaPrezioa >= 0)) return E("Prezioa ez da zuzena.", "fPrezioa");
     if (mota === "dibidendua" && !(d.zenbatekoBorobila > 0)) return E("Zenbatekoa 0 baino handiaue izan ber da.", "fBorobila");
     if (mota === "dibidendua" && d.atxikipena > d.zenbatekoBorobila) return E("Atxikipena ezin da gordina baino handiaue izan.", "fAtxikipena");
+    if (mota === "dibidendua" && d.atxikipenaAtzerrian > d.atxikipena) return E("Atzerrikoa ezin da atxikipen osoa baino handiaue izan.", "fAtzerrian");
     if (mota === "eskudirue" && !(d.zenbatekoa > 0)) return E("Zenbatekoa 0 baino handiaue izan ber da.", "fZenbatekoa");
     if (mota === "traspasoa"){
       if (!d.nondik || !d.nora) return E("Nondik ta nora falta dira.", d.nondik ? "fNora" : "fNondik");
@@ -1850,9 +2008,11 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
           erabiliak.push(fmtData(l.e.data) + " (" + fmtNum(h, 4) + ")");
         });
         var salmenta = unit * unitBal, irab = r2(salmenta - kostua);
+        // Aurtengo beste salmentakaz ta galerakaz batera, Bizkaiko tarifagaz
+        var aurten = todayStr().slice(0,4), zergaGehi = irab > 0 ? Math.max(0, r2(konpentsazioa(aurten, D, irab).zerga - konpentsazioa(aurten, D).zerga)) : 0;
         out.innerHTML = 'Salmentie: <b>' + fmtEuro(salmenta) + '</b> · kostue (FIFO): ' + fmtEuro(kostua) +
           '<br>Irabazi / galdu: <b class="' + cls(irab) + '">' + fmtEuro(irab, true) + '</b>' +
-          (irab > 0 ? ' · zerga ≈ <b>' + fmtEuro(irab * 0.19) + '</b> (% 19)' : ' · zergarik ez; galerie konpentsau leike') +
+          (irab > 0 ? ' · zerga ≈ <b>' + fmtEuro(zergaGehi) + '</b> (Bizkaiko tarifa, aurtengo beste salmentakaz)' : ' · zergarik ez; galerie konpentsau leike') +
           '<div class="hint">Saltzen dien erosketak: ' + erabiliak.join(", ") + '</div>' +
           (irab < 0 ? '<div class="hint">Kontuz: ' + (p.klase === "Fondo" ? "urtebete" : "2 hilabete") + ' barruan barriro erosten badozu, galerie ezin da oiñekarren kendu.</div>' : "") +
           (p.klase === "Fondo" ? '<div class="hint">Fondoa da: saldu barik beste fondo batera traspasau leike, zerga barik.</div>' : "");
@@ -1888,7 +2048,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     inp.addEventListener("input", function(){
       bilaketa[inp.getAttribute("data-bilaketa")] = inp.value;
       var D = kalkulatuDana();
-      ({ zorroa: function(){ renderZorroa(D); }, historia: renderHistoria })[inp.getAttribute("data-bilaketa")]();
+      ({ zorroa: function(){ renderZorroa(D); }, historia: function(){ renderHistoria(D); } })[inp.getAttribute("data-bilaketa")]();
     });
   });
 
@@ -1896,12 +2056,12 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
   $("btnPrezioak").addEventListener("click", prezioakEguneratu);
   $("btnApiKey").addEventListener("click", function(){
     var v = $("apiKey").value.trim(); if (!v) return;
-    saveKonfig({ twelveDataGakoa: v }); $("apiKey").value = ""; toast("Gakoa gordeta");
+    if (saveKonfig({ twelveDataGakoa: v })){ $("apiKey").value = ""; toast("Gakoa gordeta"); }
   });
   $("btnPlatAdd").addEventListener("click", function(){
     var v = $("platNew").value.trim(); if (!v) return;
     if (S.konfig.plataformak.some(function(p){ return p.toLowerCase() === v.toLowerCase(); })) return;
-    saveKonfig({ plataformak: S.konfig.plataformak.concat([v]) }); $("platNew").value = "";
+    if (saveKonfig({ plataformak: S.konfig.plataformak.concat([v]) })) $("platNew").value = "";
   });
   $("platList").addEventListener("click", function(e){
     var b = e.target.closest("button[data-plat]"); if (!b) return;
@@ -1913,7 +2073,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
   /* ---------- Tax CSV ---------- */
   function csvNum(n, dec){ return (Number(n) || 0).toFixed(dec == null ? 2 : dec).replace(".", ","); }
   function downloadCsv(rows, filename){
-    var esc = function(v){ v = v == null ? "" : String(v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var esc = function(v){ v = v == null ? "" : String(v); if (/^[=+@]/.test(v)) v = "'" + v; return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var csv = "﻿" + rows.map(function(r){ return r.map(esc).join(";"); }).join("\r\n");
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -1939,9 +2099,13 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
     rows.push(["RESUMEN " + y + " (estimación Begi Luze)"]);
     rows.push(["Saldo ganancias y pérdidas patrimoniales", csvNum(K.G)]);
     rows.push(["Rendimientos del capital mobiliario (íntegro)", csvNum(K.R)]);
+    if (K.atzeratua) rows.push(["Pérdidas diferidas por recompra (art. 43)", csvNum(K.atzeratua)]);
+    if (K.berreskuratua) rows.push(["Pérdidas diferidas antes que se integran este año", csvNum(-K.berreskuratua)]);
+    if (K.salbuetsia) rows.push(["Dividendos exentos (art. 9.24)", csvNum(-K.salbuetsia)]);
     if (K.aurrekoak) rows.push(["Saldos negativos de años anteriores aplicados", csvNum(K.aurrekoak)]);
     rows.push(["Base liquidable del ahorro", csvNum(K.oinarria)]);
-    rows.push(["Cuota estimada (escala del ahorro de Bizkaia, sin verificar en el BOB)", csvNum(K.zerga)]);
+    rows.push(["Cuota estimada (escala del ahorro de Bizkaia)", csvNum(K.zerga)]);
+    if (K.kenkaria) rows.push(["Deducción por doble imposición internacional (art. 92)", csvNum(-K.kenkaria)]);
     rows.push(["Retenciones", csvNum(K.atxikita)]);
     K.pendiente.forEach(function(p){ rows.push(["Pendiente de compensar de " + p.urtea + " (hasta " + p.muga + ")", csvNum(p.zenbat)]); });
     rows.push([]);
@@ -2003,7 +2167,7 @@ body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), tra
   startSync();
 
   // Hook for tests and one-off imports driven over CDP (same write path as the UI)
-  window.__begiLuze = { kalkulatuFifo: kalkulatuFifo, S: S, aplikatuAldaketa: aplikatuAldaketa, errentaDatuak: errentaDatuak, kalkulatuDana: kalkulatuDana, konpentsazioa: konpentsazioa, zergaAurrezkia: zergaAurrezkia, renderAll: renderAll };
+  window.__begiLuze = { kalkulatuFifo: kalkulatuFifo, S: S, aplikatuAldaketa: aplikatuAldaketa, errentaDatuak: errentaDatuak, kalkulatuDana: kalkulatuDana, konpentsazioa: konpentsazioa, zergaAurrezkia: zergaAurrezkia, renderAll: renderAll, galeraAtzeratuak: galeraAtzeratuak, zaharkituak: zaharkituak, savebackBanatu: savebackBanatu, idazteko: idazteko };
 </script>
 </body>
 </html>
