@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#15110e">
+<meta name="theme-color" content="#0b0e12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Begi Luze">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" href="icon-192.png?v=2" type="image/png">
 <link rel="manifest" href="manifest.json">
 <title>Begi Luze</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#15110e;
@@ -31,71 +31,95 @@
   --positive:#7ed99a;
   --negative:#ed8368;
   --radius:16px;
+  --row-line:rgba(255,255,255,0.07);
+  --skeleton:rgba(255,255,255,0.07);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
+html{color-scheme:dark}
 body{
   font-family:'Inter',system-ui,-apple-system,sans-serif;
   color:var(--ink);
-  background:
-    radial-gradient(620px 420px at 12% -8%, rgba(92,196,168,0.13), transparent 60%),
-    radial-gradient(560px 400px at 102% 4%, rgba(235,145,105,0.10), transparent 55%),
-    var(--bg);
-  background-attachment:fixed;
+  background:var(--bg);
   min-height:100vh;
   -webkit-font-smoothing:antialiased;
 }
+body.modal-irekita{overflow:hidden}
+button,select,input,textarea,a,summary{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent-bright);outline-offset:2px}
 h1,h2,h3{font-family:'Fraunces',Georgia,serif;margin:0;font-weight:600}
-.app{max-width:680px;margin:0 auto;padding:18px 16px calc(90px + env(safe-area-inset-bottom));padding-top:calc(18px + env(safe-area-inset-top))}
+.app{max-width:680px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom));padding-top:calc(14px + env(safe-area-inset-top))}
 
-.topbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.topbar .mark{width:44px;height:44px;flex:none;filter:drop-shadow(0 0 9px rgba(92,196,168,0.55)) drop-shadow(0 0 2px rgba(235,145,105,0.35))}
-.topbar h1{font-size:1.42rem;color:var(--accent);text-shadow:0 0 18px rgba(92,196,168,0.25)}
-.topbar p{margin:2px 0 0;font-size:0.8rem;color:var(--muted)}
-.sync-status{flex:none;font-size:0.68rem;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.topbar .mark{width:42px;height:42px;flex:none}
+.topbar .izenburua{min-width:0;flex:1}
+.topbar h1{font-size:1.42rem;color:var(--accent);line-height:1.15}
+.topbar p{margin:2px 0 0;font-size:0.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ikono-btn{flex:none;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--panel-border);background:transparent;color:var(--ink);cursor:pointer;padding:0}
+.ikono-btn:hover{background:var(--panel)}
+.ikono-btn:active svg{transform:rotate(-40deg)}
+.ikono-btn svg{transition:transform 0.2s ease}
+.sync-status{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;font-size:0.72rem;font-weight:700;padding:6px 10px;border-radius:99px;white-space:nowrap}
+.sync-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 .sync-status.online{background:var(--accent-soft);color:var(--accent-bright)}
 .sync-status.pending{background:var(--coral-soft);color:var(--coral)}
 .sync-status.offline{background:rgba(255,255,255,0.08);color:var(--muted)}
+@media (max-width:440px){ .sync-status{padding:0;width:44px;height:44px;justify-content:center;background:transparent !important} .sync-status .testua{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)} .sync-status::before{width:10px;height:10px} }
 
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:rgba(0,0,0,0.28);border:1px solid var(--panel-border);border-radius:14px;padding:4px;margin-bottom:18px}
-.tab-btn{min-width:0;border:none;background:transparent;padding:9px 2px;border-radius:11px;font-family:'Inter',sans-serif;font-weight:700;font-size:clamp(0.7rem,3.3vw,0.82rem);color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tab-btn.active{background:var(--panel);color:var(--accent-bright);box-shadow:0 1px 3px rgba(0,0,0,0.4)}
+.tabs-wrap{position:sticky;top:0;z-index:30;background:var(--bg);margin:0 -16px 14px;padding:6px 16px 8px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--bg-2);border:1px solid var(--panel-border);border-radius:14px;padding:4px}
+.tab-btn{min-width:0;min-height:42px;border:none;background:transparent;padding:9px 2px;border-radius:11px;font-family:'Inter',sans-serif;font-weight:700;font-size:clamp(0.74rem,3.5vw,0.86rem);color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color 0.15s ease,background-color 0.15s ease}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{background:var(--panel);color:var(--accent-bright)}
 .view{display:none}
-.view.active{display:block}
+.view.active{display:block;animation:agertu 0.18s ease-out}
+@keyframes agertu{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
-.panel{background:var(--panel);border:1px solid var(--panel-border);border-radius:var(--radius);box-shadow:0 2px 10px rgba(0,0,0,0.32)}
+.panel{background:var(--panel);border:1px solid var(--panel-border);border-radius:var(--radius)}
 .pos{color:var(--positive)}
 .neg{color:var(--negative)}
 .muted{color:var(--muted)}
 
 .bal-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
 .bal-card{min-width:0;padding:14px 14px 12px;display:flex;flex-direction:column;gap:3px}
-.bal-card .label{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;font-weight:700}
+.bal-card .label{font-size:0.8rem;color:var(--muted);font-weight:600}
 .bal-card .value{font-family:'Fraunces',serif;font-size:1.26rem;font-weight:700;font-variant-numeric:tabular-nums;word-break:break-word}
 .bal-card .sub{font-size:0.74rem;color:var(--muted)}
 
-.btn{font-family:'Inter',sans-serif;font-weight:700;font-size:0.85rem;cursor:pointer;border:1px solid var(--panel-border);border-radius:12px;padding:9px 14px;color:var(--ink);background:var(--panel)}
+.btn{font-family:'Inter',sans-serif;font-weight:700;font-size:0.88rem;cursor:pointer;border:1px solid var(--panel-border);border-radius:12px;padding:10px 14px;min-height:44px;color:var(--ink);background:var(--panel);transition:background-color 0.15s ease,border-color 0.15s ease,transform 0.1s ease}
+.btn:hover{border-color:#57473a}
 .btn:active{transform:scale(0.97)}
 .btn:disabled{opacity:0.5;cursor:default}
 .btn-primary{background:var(--accent);color:#0e1512;border-color:transparent;font-weight:800}
+.btn-primary:hover{background:var(--accent-bright);border-color:transparent}
 .btn-ghost{background:transparent}
 .btn-danger{color:var(--negative);border-color:rgba(237,131,104,0.4)}
-.btn-small{padding:6px 10px;font-size:0.76rem;border-radius:9px}
+.btn-small{padding:6px 12px;font-size:0.8rem;border-radius:10px;min-height:38px}
 
-.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 2px 10px}
-.toolbar h3{font-size:0.72rem;color:var(--muted);font-family:'Inter',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:0.05em}
-.hint{font-size:0.72rem;color:var(--muted);margin-top:6px;line-height:1.45}
-.warn{font-size:0.76rem;color:var(--coral);background:var(--coral-soft);border-radius:10px;padding:8px 11px;margin:8px 0;line-height:1.4}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 2px 10px}
+.toolbar h3{font-size:0.86rem;color:var(--muted);font-family:'Inter',sans-serif;font-weight:700}
+.hint{font-size:0.78rem;color:var(--muted);margin-top:6px;line-height:1.45}
+.warn{font-size:0.8rem;color:var(--coral);background:var(--coral-soft);border-radius:10px;padding:9px 12px;margin:8px 0;line-height:1.4}
 
-.list{display:flex;flex-direction:column;gap:8px}
-.row-card{display:flex;align-items:center;gap:11px;padding:11px 14px;cursor:pointer}
-.row-date{font-size:0.66rem;color:var(--muted);width:40px;flex:none;text-align:center;line-height:1.25;text-transform:uppercase;white-space:pre-line}
+.list{display:flex;flex-direction:column;gap:0}
+.zerrenda{overflow:hidden}
+.zerrenda > * + *{border-top:1px solid var(--row-line)}
+.row-card{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:60px;cursor:pointer;transition:background-color 0.12s ease}
+.row-card:hover,.pos-card:hover{background:rgba(255,255,255,0.03)}
+.row-card:active,.pos-card:active{background:rgba(255,255,255,0.06)}
+.row-date{color:var(--muted);width:34px;flex:none;text-align:center;line-height:1.1}
+.row-date b{display:block;font-size:1.05rem;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.row-date span{font-size:0.7rem}
 .row-info{flex:1;min-width:0}
-.row-title{font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-meta{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;align-items:center;font-size:0.74rem;color:var(--muted)}
-.row-amount{font-weight:800;font-size:0.9rem;flex:none;font-variant-numeric:tabular-nums;text-align:right}
+.row-title{font-weight:700;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-meta{display:flex;gap:6px;margin-top:4px;align-items:center;font-size:0.78rem;color:var(--muted);min-width:0}
+.row-meta .testua{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row-amount{font-weight:800;font-size:0.92rem;flex:none;font-variant-numeric:tabular-nums;text-align:right}
 .row-amount .s{display:block;font-size:0.7rem;font-weight:600;color:var(--muted)}
-.chip{font-size:0.66rem;background:rgba(255,255,255,0.08);color:var(--muted);padding:3px 9px;border-radius:99px;font-weight:600;white-space:nowrap}
+.hile-burua{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 8px;font-size:0.86rem;font-weight:700;color:var(--muted)}
+.hile-burua:first-child{margin-top:4px}
+.hile-burua span:last-child{font-weight:600;font-size:0.78rem;font-variant-numeric:tabular-nums}
+.chip{font-size:0.7rem;background:rgba(255,255,255,0.08);color:var(--muted);padding:3px 9px;border-radius:99px;font-weight:600;white-space:nowrap;flex:none}
 .chip-erosketa{background:var(--accent-soft);color:var(--accent-bright)}
 .chip-salmenta{background:var(--coral-soft);color:var(--coral)}
 .chip-dibidendua{background:rgba(126,217,154,0.15);color:var(--positive)}
@@ -105,25 +129,32 @@ h1,h2,h3{font-family:'Fraunces',Georgia,serif;margin:0;font-weight:600}
 .hero{padding:6px 16px;margin-bottom:10px}
 .hero-row{padding:14px 0;border-bottom:1px solid var(--line-soft)}
 .hero-row:last-child{border-bottom:none}
-.hero-row .hl{font-size:0.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;font-weight:700}
+.hero-row .hl{font-size:0.84rem;color:var(--muted);font-weight:600}
 .hero-row .hv{font-family:'Fraunces',serif;font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
 .hero-row .hs{font-size:0.8rem;color:var(--muted);margin-top:3px}
 .hero-row .hs b{font-weight:700}
 .hero-row details{margin-top:6px}
-.hero-row summary{font-size:0.76rem;color:var(--accent-bright);cursor:pointer;font-weight:700}
+.hero-row summary{font-size:0.8rem;color:var(--accent-bright);cursor:pointer;font-weight:700;padding:6px 0;display:inline-block}
 .mini-list{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .mini-row{display:flex;justify-content:space-between;gap:10px;font-size:0.84rem}
 .mini-row span:first-child{min-width:0}
 .mini-row span:last-child{font-weight:700;font-variant-numeric:tabular-nums;flex:none}
-.price-line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 2px 12px;font-size:0.72rem;color:var(--muted)}
+.price-line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 2px 12px;font-size:0.78rem;color:var(--muted)}
 
-.pos-card{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.pos-card{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px;cursor:pointer;transition:background-color 0.12s ease}
 .pos-card .info{flex:1;min-width:0}
-.pos-card .nm{font-weight:700;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pos-card .sub{font-size:0.72rem;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pos-card .nm{font-weight:700;font-size:0.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pos-card .sub{font-size:0.78rem;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pos-card .val{text-align:right;flex:none;font-variant-numeric:tabular-nums}
-.pos-card .val b{display:block;font-size:0.95rem}
-.pos-card .val span{font-size:0.74rem;font-weight:700}
+.pos-card .val b{display:block;font-size:0.96rem}
+.pos-card .val span{font-size:0.78rem;font-weight:700}
+.pisua-lerroa{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:0.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pisua{height:4px;border-radius:2px;background:rgba(255,255,255,0.06);flex:1 1 auto;max-width:140px;min-width:40px}
+.pisua-lerroa span{white-space:nowrap;flex:none}
+.pisua i{display:block;height:100%;border-radius:2px;background:var(--accent);opacity:0.75}
+.skel{display:inline-block;background:var(--skeleton);border-radius:6px;color:transparent !important;user-select:none}
+.skel-errenkada{height:64px}
+.skel-errenkada + .skel-errenkada{border-top:1px solid var(--row-line)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:0.86rem;margin-bottom:6px}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
@@ -132,7 +163,7 @@ h1,h2,h3{font-family:'Fraunces',Georgia,serif;margin:0;font-weight:600}
 .tbl{width:100%;border-collapse:collapse;font-size:0.78rem}
 .tbl th,.tbl td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tbl th:first-child,.tbl td:first-child{text-align:left;white-space:normal}
-.tbl th{color:var(--muted);font-size:0.62rem;text-transform:uppercase;letter-spacing:0.03em;font-weight:700}
+.tbl th{color:var(--muted);font-size:0.72rem;font-weight:600}
 .tbl tr.total td{font-weight:800;border-top:1px solid var(--panel-border)}
 
 .rt-section{margin-bottom:20px}
@@ -144,71 +175,260 @@ h1,h2,h3{font-family:'Fraunces',Georgia,serif;margin:0;font-weight:600}
 .rt-section .tbl td:first-child{min-width:0;word-break:break-word}
 .rt-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
 .rt-sum > div{background:var(--bg-2);border:1px solid var(--panel-border);border-radius:10px;padding:8px 10px}
-.rt-sum .l{font-size:0.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em;font-weight:700}
+.rt-sum .l{font-size:0.72rem;color:var(--muted);font-weight:600}
 .rt-sum .v{font-weight:800;font-size:0.92rem;font-variant-numeric:tabular-nums}
 .rt-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:14px}
 .rt-toolbar .btn{flex:1}
-.rt-toolbar select{flex:0 0 96px;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--panel-border);background:var(--bg-2);color:var(--ink);font-family:inherit;font-size:0.95rem;color-scheme:dark}
+.rt-toolbar select{flex:0 0 100px;min-width:0;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--panel-border);background:var(--bg-2);color:var(--ink);font-family:inherit;font-size:0.95rem;color-scheme:dark}
 
 details.lots{margin-top:8px}
-details.lots summary{font-size:0.74rem;color:var(--accent-bright);cursor:pointer;font-weight:700}
+details.lots summary{font-size:0.78rem;color:var(--accent-bright);cursor:pointer;font-weight:700}
 
-.search-row{margin:0 0 12px}
-.search-row input{width:100%;padding:10px 14px 10px 36px;border-radius:12px;border:1px solid var(--panel-border);background:var(--bg-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23ab9a86' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 12px center;color:var(--ink);font-family:inherit;font-size:0.92rem;color-scheme:dark}
+.search-row{margin:0 0 12px;position:relative}
+.search-row input{width:100%;min-height:44px;padding:10px 14px 10px 36px;font-size:16px !important;border-radius:12px;border:1px solid var(--panel-border);background:var(--bg-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23ab9a86' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 12px center;color:var(--ink);font-family:inherit;font-size:0.92rem;color-scheme:dark}
 .search-row input:focus{outline:none;border-color:var(--accent)}
-.filter-row{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
-.filter-chip{flex:none;padding:7px 12px;border-radius:99px;background:transparent;border:1px solid var(--panel-border);color:var(--muted);font-size:0.76rem;font-weight:700;cursor:pointer;font-family:inherit}
+.search-row input:focus-visible{outline:2px solid var(--accent-bright);outline-offset:1px}
+.filter-row{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 2px;scrollbar-width:none;overscroll-behavior-x:contain}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-chip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:99px;background:transparent;border:1px solid var(--panel-border);color:var(--muted);font-size:0.82rem;font-weight:700;cursor:pointer;font-family:inherit;transition:background-color 0.15s ease,color 0.15s ease}
+.filter-chip .zenb{font-weight:600;opacity:0.8;font-variant-numeric:tabular-nums}
 .filter-chip.active{background:var(--accent-soft);color:var(--accent-bright);border-color:var(--accent)}
 
-.settings-section{margin-bottom:24px}
-.settings-section h3{font-size:1rem;margin-bottom:10px}
+.settings-section{margin-bottom:26px}
+.settings-section h3{font-size:1.05rem;margin-bottom:10px}
 .chip-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chip-removable{display:inline-flex;align-items:center;gap:7px;background:var(--accent-soft);border:1px solid var(--panel-border);border-radius:99px;padding:6px 6px 6px 13px;font-size:0.82rem;font-weight:600;color:var(--accent-bright)}
-.chip-removable button{border:none;background:rgba(255,255,255,0.12);color:var(--ink);width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:11px;line-height:1}
+.chip-removable{display:inline-flex;align-items:center;gap:4px;background:var(--accent-soft);border:1px solid var(--panel-border);border-radius:99px;padding:2px 2px 2px 14px;font-size:0.86rem;font-weight:600;color:var(--accent-bright)}
+.chip-removable button{border:none;background:transparent;color:var(--ink);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.chip-removable button:hover{background:rgba(255,255,255,0.1)}
 .add-row{display:flex;gap:8px;align-items:center}
 .add-row input,.add-row select{flex:1;min-width:0}
 
-.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:0.86rem}
-footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opacity:0.85;line-height:1.6}
+.empty{text-align:center;color:var(--muted);padding:30px 16px;font-size:0.9rem;line-height:1.5}
+.empty .btn{margin-top:14px}
+.empty b{display:block;color:var(--ink);font-size:1rem;margin-bottom:4px}
+footer{text-align:center;color:var(--muted);font-size:0.74rem;margin-top:28px;line-height:1.6}
+footer kbd{font-family:inherit;font-size:0.7rem;border:1px solid var(--panel-border);border-radius:5px;padding:1px 5px}
+@media (hover:none){ footer .lasterbideak{display:none} }
 
-.fab{position:fixed;right:max(18px, calc(50% - 322px));bottom:calc(20px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:none;background:var(--accent);color:#0e1512;font-size:30px;font-weight:600;line-height:1;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,0.5),0 0 18px rgba(92,196,168,0.35);z-index:40}
-.fab:active{transform:scale(0.95)}
+.fab{position:fixed;right:max(18px, calc(50% - 322px));bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:none;background:var(--accent);color:#0e1512;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.5);z-index:40;transition:transform 0.12s ease,background-color 0.15s ease}
+.fab:hover{background:var(--accent-bright)}
+.fab:active{transform:scale(0.94)}
 
 .field{margin-bottom:12px}
-.field label{display:block;font-size:0.72rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.03em;font-weight:700}
+.field label{display:block;font-size:0.82rem;color:var(--muted);margin-bottom:6px;font-weight:600}
 .field input,.field select,.field textarea,.add-row input,.add-row select{
-  width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--panel-border);
-  background:var(--bg-2);color:var(--ink);font-family:inherit;font-size:0.95rem;
+  width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--panel-border);
+  background:var(--bg-2);color:var(--ink);font-family:inherit;font-size:16px;
+  transition:border-color 0.15s ease;
 }
+.field input:focus,.field select:focus,.field textarea:focus,.add-row input:focus,.add-row select:focus{outline:none;border-color:var(--accent)}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible,.add-row input:focus-visible,.add-row select:focus-visible{outline:2px solid var(--accent-bright);outline-offset:1px}
+.field input:disabled{opacity:0.6}
+.field.okerra input,.field.okerra select{border-color:var(--negative)}
+.form-errorea{display:none;font-size:0.84rem;color:var(--negative);background:var(--coral-soft);border-radius:10px;padding:9px 12px;margin:10px 0 0;line-height:1.4}
+.form-errorea.ikusgai{display:block}
 .field textarea{min-height:64px;resize:vertical}
 .field select,.add-row select,.field input[type="date"]{color-scheme:dark}
 .field-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .tasa-row{display:flex;gap:8px}
 .tasa-row input{flex:1;min-width:0}
+.tasa-row .btn{min-width:44px;min-height:44px}
 .seg{display:flex;border:1px solid var(--panel-border);border-radius:12px;overflow:hidden;margin-bottom:14px}
-.seg button{flex:1;padding:9px 4px;border:none;background:var(--bg-2);color:var(--ink);font-family:'Inter',sans-serif;font-weight:700;font-size:0.8rem;cursor:pointer}
+.seg button{flex:1;min-width:0;min-height:44px;padding:9px 4px;border:none;background:var(--bg-2);color:var(--ink);font-family:'Inter',sans-serif;font-weight:700;font-size:clamp(0.74rem,3.4vw,0.84rem);cursor:pointer;transition:background-color 0.15s ease,color 0.15s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg button:not(:last-child){border-right:1px solid var(--panel-border)}
 .seg button.active{background:var(--accent);color:#0e1512}
 .seg.locked{opacity:0.55;pointer-events:none}
 .preview{background:var(--bg-2);border:1px solid var(--panel-border);border-radius:12px;padding:10px 12px;font-size:0.8rem;line-height:1.55;margin-top:4px}
 .preview:empty{display:none}
 
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;z-index:50;opacity:0;pointer-events:none;transition:opacity 0.15s ease}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.66);display:flex;align-items:flex-end;justify-content:center;z-index:50;opacity:0;pointer-events:none;transition:opacity 0.18s ease}
 .modal-overlay.open{opacity:1;pointer-events:auto}
-.modal{width:100%;max-width:680px;max-height:92vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--panel-border);border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(16px);transition:transform 0.15s ease}
+.modal{width:100%;max-width:680px;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--panel-border);border-radius:20px 20px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform 0.2s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,0.45)}
+.modal::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--panel-border);margin:0 auto 12px;flex:none}
 .modal-overlay.open .modal{transform:translateY(0)}
-.modal h2{color:var(--accent-bright);font-size:1.1rem;margin-bottom:14px;flex:none}
-.modal-body{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex:none}
+.modal h2{color:var(--accent-bright);font-size:1.15rem;margin:0}
+.modal-head .ikono-btn{width:40px;height:40px;border-color:transparent;color:var(--muted)}
+.modal-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1;min-height:0}
 .modal-actions{display:flex;gap:10px;padding-top:14px;flex:none}
 .modal-actions .btn{flex:1;text-align:center}
+@media (min-width:720px){
+  .modal-overlay{align-items:center}
+  .modal{max-width:560px;border-radius:20px;max-height:86vh;padding-top:20px}
+  .modal::before{display:none}
+}
 
-.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;background:#0a0807;color:var(--ink);padding:11px 16px;border-radius:12px;font-size:0.84rem;transition:all 0.2s ease;z-index:80;box-shadow:0 8px 28px rgba(0,0,0,0.55);max-width:90vw;border:1px solid var(--panel-border);pointer-events:none}
-.toast.show{transform:translate(-50%,0);opacity:1}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;background:#0a0807;color:var(--ink);padding:6px 6px 6px 16px;min-height:44px;border-radius:12px;font-size:0.88rem;transition:opacity 0.2s ease,transform 0.2s ease;z-index:80;box-shadow:0 8px 28px rgba(0,0,0,0.55);max-width:calc(100vw - 32px);width:max-content;border:1px solid var(--panel-border);pointer-events:none;display:flex;align-items:center;gap:12px}
+.toast:not(.badu-ekintza){padding-right:16px}
+.toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.toast button{flex:none;border:none;background:transparent;color:var(--accent-bright);font-family:inherit;font-weight:800;font-size:0.88rem;padding:8px 12px;min-height:36px;border-radius:8px;cursor:pointer}
+.toast button:hover{background:rgba(255,255,255,0.06)}
 @media (max-width:420px){ .hero-row .hv{font-size:1.75rem} .rt-sum{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none !important;transition:none !important} }
+/* ================= Elektrikoa (2026-12, Poltsiko Begieren itxura bera) ================= */
+:root{
+  --bg:#08090e; --bg-2:#1a1d28; --panel:#12141c; --panel-2:#1a1d28; --panel-border:rgba(255,255,255,0.07); --line-soft:rgba(255,255,255,0.065); --row-line:rgba(255,255,255,0.065);
+  --ink:#f1f3fa; --muted:#8c93a8; --accent:#14e6b4; --accent-bright:#5cffd8; --accent-soft:rgba(20,230,180,0.13);
+  --accent-2:#4cc9f0; --accent-2-soft:rgba(76,201,240,0.15);
+  --coral:#ff9a5c; --coral-soft:rgba(255,154,92,0.15); --positive:#2fe69c; --negative:#ff5e7e; --radius:18px; --skeleton:rgba(255,255,255,0.06);
+}
+h1,h2,h3{font-family:'Inter',system-ui,sans-serif;font-weight:700;letter-spacing:-0.01em}
+.panel{border:none;box-shadow:none}
+.topbar .mark{width:34px;height:34px}
+.topbar h1{font-size:1.08rem;color:var(--ink)}
+.ikono-btn{border:none;background:var(--panel);color:var(--muted);border-radius:50%;width:40px;height:40px}
+.ikono-btn:hover{background:var(--panel-2)}
+.tabs-wrap{background:rgba(8,9,14,0.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tabs{border:none;background:var(--panel)}
+.tab-btn.active{background:var(--panel-2);color:var(--accent-bright)}
+.bal-card .value,.hero-row .hv{font-family:'Inter',sans-serif;font-weight:800;letter-spacing:-0.02em;text-shadow:0 0 22px color-mix(in srgb, currentColor 40%, transparent)}
+.hero-row .hv{font-size:1.85rem}
+.btn{border:none;background:var(--panel-2);font-weight:600}
+.btn:hover{border-color:transparent;background:#222635}
+.btn-primary{background:var(--accent);color:#04130e;font-weight:700}
+.btn-primary:hover{background:var(--accent-bright)}
+.btn-ghost{background:transparent;color:var(--muted)}
+.btn-danger{background:rgba(255,94,126,0.1);color:var(--negative)}
+.toolbar h3{color:var(--ink);font-size:0.95rem}
+.chip{background:rgba(255,255,255,0.06)}
+.chip-eskudirue{background:var(--accent-2-soft);color:var(--accent-2)}
+.chip-dibidendua{background:rgba(47,230,156,0.13)}
+.pisua i{opacity:1}
+.rt-sum > div{border:none;background:var(--panel-2)}
+.rt-section h3::before,.settings-section h3::before{content:"";display:inline-block;width:4px;height:0.85em;border-radius:2px;background:var(--accent-2);margin-right:8px;vertical-align:-0.06em}
+.rt-toolbar select,.search-row input{border-color:transparent;background-color:var(--panel)}
+.filter-chip{border:none;background:var(--panel)}
+.filter-chip.active{background:var(--accent-2-soft);color:var(--accent-2);border-color:transparent}
+.chip-removable{border:none}
+.field input,.field select,.field textarea,.add-row input,.add-row select{border-color:transparent;background:var(--panel-2)}
+.seg{border:none;background:var(--panel-2);border-radius:12px;padding:3px;gap:3px}
+.seg button{background:transparent;border-radius:9px;min-height:38px;font-weight:600;color:var(--muted)}
+.seg button:not(:last-child){border-right:none}
+.seg button.active{background:var(--accent);color:#04130e}
+.preview{border:none;background:var(--panel-2)}
+.modal{background:#0f1118;border:none;border-radius:22px 22px 0 0}
+.modal h2{color:var(--ink)}
+.toast{background:#1a1d28}
+.fab{border-radius:18px;box-shadow:0 8px 26px rgba(20,230,180,0.28)}
+@media (min-width:720px){ .modal{border-radius:22px} }
+/* ================= Diseinu elektrikoa (2026-12-09): behbeko barra, hero bisuala, dentsitatea ================= */
+body{font-size:14px}
+.app{padding:10px 14px calc(150px + env(safe-area-inset-bottom));padding-top:calc(8px + env(safe-area-inset-top))}
+.topbar{margin-bottom:8px;gap:8px}
+.topbar .mark{width:28px;height:28px}
+.topbar h1{font-size:1rem}
+.topbar p{display:none}
+.ikono-btn{width:36px;height:36px}
+.sync-status{font-size:0.68rem;padding:4px 8px}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:0;background:rgba(10,11,17,0.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:none;border-top:1px solid var(--line-soft);border-radius:0;padding:6px max(8px, calc((100vw - 640px)/2)) calc(6px + env(safe-area-inset-bottom))}
+.tabs-wrap{position:static;margin:0;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.bottom-nav .tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;padding:4px 0;font-size:0.66rem;font-weight:600;color:var(--muted);background:none;border-radius:12px;overflow:visible;position:relative}
+.bottom-nav .tab-btn.active{color:var(--accent-bright);background:none}
+.bottom-nav .tab-btn.active::after{content:"";position:absolute;top:-7px;left:50%;width:22px;height:3px;margin-left:-11px;border-radius:0 0 3px 3px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.bottom-nav .tab-btn span{font-size:0.66rem;line-height:1}
+.fab{right:max(16px, calc((100vw - 640px)/2 + 16px));bottom:calc(76px + env(safe-area-inset-bottom));z-index:31;width:52px;height:52px}
+body:has(#view-ezarpenak.active) .fab{display:none}
+.toast{bottom:calc(138px + env(safe-area-inset-bottom))}
+.hero{margin-bottom:8px;padding:0;background:none}
+.hero-kutxa{background:var(--panel);border-radius:16px;padding:12px 14px;min-width:0}
+.hero-nagusia{display:flex;align-items:center;gap:14px;margin-bottom:8px;background:linear-gradient(135deg,rgba(20,230,180,0.10),rgba(18,20,28,1) 60%)}
+.hero-nagusia-info{min-width:0;flex:1}
+.hero .hl{font-size:0.72rem;color:var(--muted);font-weight:600}
+.hero .hv{font-family:'Inter',sans-serif;font-size:1.3rem;font-weight:800;letter-spacing:-0.02em;line-height:1.2;margin-top:2px;font-variant-numeric:tabular-nums;text-shadow:none}
+.hero-nagusia .hv{font-size:1.75rem}
+.hero .hs{font-size:0.72rem;color:var(--muted);margin-top:3px;line-height:1.4}
+.hero-bikotea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+.hero .warn{margin:0 0 8px}
+.hero details{margin-top:4px}
+.hero summary{font-size:0.74rem;padding:4px 0}
+.hero .mini-row{font-size:0.78rem}
+.eraztuna{width:84px;height:84px;flex:none}
+.ez-hondo{fill:none;stroke:rgba(255,255,255,0.07);stroke-width:9}
+.ez-balio{fill:none;stroke-width:9;stroke-linecap:round}
+.ez-balio.pos{stroke:var(--positive);filter:drop-shadow(0 0 5px rgba(47,230,156,0.55))}
+.ez-balio.neg{stroke:var(--negative);filter:drop-shadow(0 0 5px rgba(255,94,126,0.55))}
+.ez-testua{fill:var(--ink);font-size:12.5px;font-weight:800;font-family:'Inter',sans-serif}
+.dn-kutxa{display:flex;align-items:center;gap:16px}
+.donuta{width:92px;height:92px;flex:none}
+.dn-azalpena{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.dn-lerroa{display:flex;align-items:center;gap:8px;font-size:0.76rem}
+.dn-lerroa i{width:9px;height:9px;border-radius:3px;flex:none}
+.dn-izena{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.dn-lerroa b{font-variant-numeric:tabular-nums;font-weight:700}
+.price-line{margin:10px 2px 8px}
+.search-row{margin-bottom:8px}
+.search-row input{min-height:38px;padding-top:7px;padding-bottom:7px}
+.pos-card{padding:10px 12px;min-height:56px;gap:10px}
+.pos-card .nm{font-size:0.88rem}
+.pos-card .sub{font-size:0.72rem;margin-top:2px}
+.pos-card .val b{font-size:0.9rem}
+.pos-card .val span{font-size:0.72rem}
+.pl-barra{height:3px;border-radius:2px;background:rgba(255,255,255,0.06);margin-top:5px;margin-left:auto;width:72px;overflow:hidden}
+.pl-barra i{display:block;height:100%;border-radius:2px;background:var(--positive)}
+.pl-barra i.neg{background:var(--negative)}
+.pisua-lerroa{margin-top:5px;font-size:0.68rem}
+.pisua{height:3px}
+.row-card{padding:8px 12px;min-height:50px;gap:10px}
+.row-title{font-size:0.86rem}
+.row-meta{font-size:0.72rem;margin-top:3px}
+.row-amount{font-size:0.86rem}
+.row-date b{font-size:0.95rem}
+.hile-burua{margin:12px 4px 6px;font-size:0.78rem}
+.filter-row{margin:0 -14px 8px;padding:0 14px 2px}
+.filter-chip{min-height:34px;padding:6px 12px;font-size:0.76rem}
+.chip{font-size:0.66rem;padding:2px 8px}
+.er-barra{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;margin:2px 0 10px;background:rgba(255,255,255,0.05)}
+.er-barra i{display:block;height:100%}
+.puntu{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:7px;vertical-align:0}
+.rt-sum .v{font-size:0.86rem}
+.btn{min-height:40px;font-size:0.84rem}
+footer{display:none}
+@media (min-width:720px){ .app{padding-left:0;padding-right:0} }
+/* ================= Koloreak: lingotea / finantzak (2026-12-09) ================= */
+:root{
+  --bg:#0b0e12; --bg-2:#1b232c; --panel:#141a21; --panel-2:#1b232c; --panel-border:rgba(170,195,220,0.09); --line-soft:rgba(170,195,220,0.08); --row-line:rgba(170,195,220,0.08);
+  --ink:#eef0f2; --muted:#8e9aa8;
+  --accent:#f2c14e; --accent-bright:#ffd166; --accent-soft:rgba(242,193,78,0.13);
+  --accent-2:#6aa9e0; --accent-2-soft:rgba(106,169,224,0.15);
+  --coral:#e8955a; --coral-soft:rgba(232,149,90,0.15); --positive:#2ecc8f; --negative:#ff5d73; --skeleton:rgba(170,195,220,0.07);
+}
+body{background:radial-gradient(120% 60% at 50% -10%, rgba(242,193,78,0.07), transparent 60%), var(--bg);background-attachment:fixed}
+.app{padding-top:calc(20px + env(safe-area-inset-top))}
+.tabs-wrap{background:rgba(11,14,18,0.92)}
+.bottom-nav{background:rgba(13,17,22,0.95)}
+.btn:hover{background:#242e39}
+.btn-primary,.seg button.active{color:#1a1405}
+.btn-danger{background:rgba(255,93,115,0.1)}
+.modal{background:#10151b}
+.toast{background:#1b232c}
+.chip{background:rgba(170,195,220,0.08)}
+.chip-erosketa{background:var(--accent-2-soft);color:var(--accent-2)}
+.chip-salmenta{background:var(--coral-soft);color:var(--coral)}
+.chip-dibidendua{background:var(--accent-soft);color:var(--accent-bright)}
+.chip-eskudirue{background:rgba(142,154,168,0.16);color:#b3bfcc}
+.chip-old{background:rgba(255,93,115,0.13);color:var(--negative)}
+.filter-chip.active{background:var(--accent-soft);color:var(--accent-bright)}
+.rt-section h3::before,.settings-section h3::before{background:var(--accent)}
+.fab{box-shadow:0 8px 26px rgba(242,193,78,0.3);color:#1a1405}
+.topbar h1{color:var(--accent-bright)}
+.hero-nagusia{background:linear-gradient(135deg,rgba(242,193,78,0.10),#141a21 62%)}
+.hero .hv{color:var(--accent-bright)}
+.hero .hv.pos{color:var(--positive)}
+.hero .hv.neg{color:var(--negative)}
+.hero .hs b.pos{color:var(--positive)}
+.hero .hs b.neg{color:var(--negative)}
+.hero .ez-oharra{font-size:0.66rem;opacity:0.8}
+.ez-hondo{stroke:rgba(170,195,220,0.09)}
+.ez-balio.pos{filter:drop-shadow(0 0 5px rgba(46,204,143,0.5))}
+.ez-balio.neg{filter:drop-shadow(0 0 5px rgba(255,93,115,0.5))}
+.bal-card .value,.hero-row .hv{text-shadow:none}
+.pisua i{background:var(--accent-2);opacity:0.8}
+.pl-barra,.pisua{background:rgba(170,195,220,0.08)}
+.er-barra{background:rgba(170,195,220,0.06)}
 @media print{
   :root{--ink:#111;--muted:#555;--panel:#fff;--panel-border:#bbb;--bg-2:#fff;--line-soft:#ddd;--positive:#0a6b3a;--negative:#a12a12}
   body{background:#fff !important;color:#111}
-  .topbar,.tabs,.fab,.no-print,.toast,.modal-overlay,footer{display:none !important}
+  .topbar,.tabs-wrap,.fab,.no-print,.toast,.modal-overlay,footer{display:none !important}
   .view{display:none !important}
   #view-errenta{display:block !important}
   .panel{box-shadow:none}
@@ -222,47 +442,52 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
 
   <header class="topbar">
     <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M12 52 Q50 22 88 52 Q50 82 12 52 Z" fill="none" stroke="#5cc4a8" stroke-width="5.5" stroke-linejoin="round"/>
-      <circle cx="50" cy="52" r="14" fill="#eb9169"/>
-      <circle cx="50" cy="52" r="6" fill="#15110e"/>
+      <path d="M12 52 Q50 22 88 52 Q50 82 12 52 Z" fill="none" stroke="#f2c14e" stroke-width="5.5" stroke-linejoin="round"/>
+      <circle cx="50" cy="52" r="14" fill="#6aa9e0"/>
+      <circle cx="50" cy="52" r="6" fill="#0b0e12"/>
       <circle cx="53.5" cy="48.4" r="2.3" fill="#fdf6ee"/>
-      <path d="M10 88 L34 72 L50 78 L86 26" fill="none" stroke="#8fe8cd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M72 26 L86 26 L86 40" fill="none" stroke="#8fe8cd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10 88 L34 72 L50 78 L86 26" fill="none" stroke="#2ecc8f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M72 26 L86 26 L86 40" fill="none" stroke="#2ecc8f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <div>
+    <div class="izenburua">
       <h1>Begi Luze</h1>
       <p>Inbertsiñuek, epe luzera begira</p>
     </div>
-    <button class="btn btn-small btn-ghost" id="btnRefresh" type="button" title="Eguneratzeak topeu" style="margin-left:auto">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v6h-6"/></svg>
+    <button class="ikono-btn" id="btnRefresh" type="button" title="Eguneratzeak topeu" aria-label="Eguneratzeak topeu">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v6h-6"/></svg>
     </button>
-    <span class="sync-status" id="syncStatus"></span>
+    <span class="sync-status" id="syncStatus" role="status" aria-live="polite"></span>
   </header>
 
-  <nav class="tabs" id="tabs">
-    <button class="tab-btn active" type="button" data-tab="zorroa">Zorroa</button>
-    <button class="tab-btn" type="button" data-tab="historia">Historia</button>
-    <button class="tab-btn" type="button" data-tab="errenta">Errenta</button>
-    <button class="tab-btn" type="button" data-tab="ezarpenak">Ezarpenak</button>
-  </nav>
+  <div class="tabs-wrap">
+    <nav class="tabs bottom-nav" id="tabs" aria-label="Atalak">
+      <button class="tab-btn active" type="button" data-tab="zorroa"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9h9"/><path d="M20.5 15A9 9 0 1 1 9 3.5"/></svg><span>Zorroa</span></button>
+      <button class="tab-btn" type="button" data-tab="historia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Historia</span></button>
+      <button class="tab-btn" type="button" data-tab="errenta"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg><span>Errenta</span></button>
+      <button class="tab-btn" type="button" data-tab="ezarpenak"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><span>Ezarpenak</span></button>
+    </nav>
+  </div>
 
   <!-- ZORROA -->
   <section class="view active" id="view-zorroa">
-    <div class="panel hero" id="hero"></div>
+    <div class="hero" id="hero">
+      <div class="hero-kutxa hero-nagusia"><div class="hero-nagusia-info"><div class="hl"><span class="skel">Oiñ dana salduko bazendun</span></div><div class="hv"><span class="skel">00.000,00 €</span></div><div class="hs"><span class="skel">zure diruegaz konparauta</span></div></div></div>
+      <div class="hero-bikotea"><div class="hero-kutxa"><div class="hl"><span class="skel">Zure dirutik</span></div><div class="hv"><span class="skel">00.000 €</span></div></div><div class="hero-kutxa"><div class="hl"><span class="skel">Saldutakuekin</span></div><div class="hv"><span class="skel">+0.000 €</span></div></div></div>
+    </div>
     <div class="price-line"><span id="prezioHint"></span><button class="btn btn-small" id="btnPrezioak" type="button">Prezioak eguneratu</button></div>
-    <div class="search-row"><input type="search" data-bilaketa="zorroa" placeholder="Topeu…" autocomplete="off" enterkeyhint="search"></div>
-    <div class="list" id="posList"></div>
+    <div class="search-row"><input type="search" data-bilaketa="zorroa" placeholder="Topeu…" aria-label="Posiziñoak topeu" autocomplete="off" enterkeyhint="search"></div>
+    <div class="list" id="posList"><div class="panel zerrenda"><div class="skel-errenkada"></div><div class="skel-errenkada"></div><div class="skel-errenkada"></div></div></div>
   </section>
 
   <!-- HISTORIA -->
   <section class="view" id="view-historia">
-    <div class="search-row"><input type="search" data-bilaketa="historia" placeholder="Topeu…" autocomplete="off" enterkeyhint="search"></div>
-    <div class="filter-row" id="histFilter">
-      <button class="filter-chip active" type="button" data-f="dana">Dana</button>
-      <button class="filter-chip" type="button" data-f="erosketa">Erosketak</button>
-      <button class="filter-chip" type="button" data-f="salmenta">Salmentak</button>
-      <button class="filter-chip" type="button" data-f="dibidendua">Dibidenduek / korrituek</button>
-      <button class="filter-chip" type="button" data-f="traspasoa">Traspasoak</button>
+    <div class="search-row"><input type="search" data-bilaketa="historia" placeholder="Topeu…" aria-label="Mugimenduek topeu" autocomplete="off" enterkeyhint="search"></div>
+    <div class="filter-row" id="histFilter" role="group" aria-label="Iragazkiak">
+      <button class="filter-chip active" type="button" data-f="dana" aria-pressed="true">Dana <span class="zenb"></span></button>
+      <button class="filter-chip" type="button" data-f="erosketa" aria-pressed="false">Erosketak <span class="zenb"></span></button>
+      <button class="filter-chip" type="button" data-f="salmenta" aria-pressed="false">Salmentak <span class="zenb"></span></button>
+      <button class="filter-chip" type="button" data-f="dibidendua" aria-pressed="false">Dibidenduek / korrituek <span class="zenb"></span></button>
+      <button class="filter-chip" type="button" data-f="traspasoa" aria-pressed="false">Traspasoak <span class="zenb"></span></button>
     </div>
     <div class="list" id="histList"></div>
   </section>
@@ -296,15 +521,15 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     </div>
   </section>
 
-  <footer>Begi Luze</footer>
+  <footer>Begi Luze<span class="lasterbideak"><br><kbd>N</kbd> barrie · <kbd>/</kbd> topeu · <kbd>Esc</kbd> itxi</span></footer>
 </div>
 
-<button class="fab" id="fab" type="button" aria-label="Barrie gehitu">+</button>
+<button class="fab" id="fab" type="button" aria-label="Barrie gehitu" title="Barrie gehitu (N)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 
 <!-- Record modal -->
 <div class="modal-overlay" id="recModal">
-  <form class="modal" id="recForm" autocomplete="off" novalidate>
-    <h2 id="recTitle">Mugimendu barrie</h2>
+  <form class="modal" id="recForm" autocomplete="off" novalidate role="dialog" aria-modal="true" aria-labelledby="recTitle">
+    <div class="modal-head"><h2 id="recTitle">Mugimendu barrie</h2><button class="ikono-btn" type="button" data-itxi aria-label="Itxi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="modal-body">
       <div class="seg" id="segMota">
         <button type="button" data-v="erosketa">Erosketa</button>
@@ -356,6 +581,7 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
       <div class="field" data-for="erosketa"><label for="fHelburua">Helburua (hautazkue)</label><textarea id="fHelburua" placeholder="Zergaittik erosten dozu?"></textarea></div>
       <div class="preview" id="recPreview"></div>
     </div>
+    <div class="form-errorea" id="recErrorea" role="alert"></div>
     <div class="modal-actions">
       <button class="btn btn-danger" type="button" id="btnRecDelete" style="display:none">Ezabau</button>
       <button class="btn btn-ghost" type="button" id="btnRecCancel">Utzi</button>
@@ -366,8 +592,8 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
 
 <!-- Position modal -->
 <div class="modal-overlay" id="posModal">
-  <div class="modal">
-    <h2 id="posTitle"></h2>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="posTitle">
+    <div class="modal-head"><h2 id="posTitle"></h2><button class="ikono-btn" type="button" data-itxi aria-label="Itxi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="modal-body">
       <div id="posBody"></div>
       <div class="toolbar"><h3>Prezioaren iturria</h3></div>
@@ -387,7 +613,7 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
 </div>
 
 <datalist id="dlTikerrak"></datalist>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastTestua"></span></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
@@ -438,7 +664,30 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   function todayStr(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
   function addDays(iso, n){ var d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
   function dayDiff(a, b){ return (Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000; }
-  function num(v){ if (v === null || v === undefined) return 0; var n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : 0; }
+  // Gordetako datuentzat eta APIaren erantzunentzat (puntua beti dezimala). Eskuz idatzitakoa irakurriZenbakia-gaz irakurri.
+  function num(v){ if (v === null || v === undefined) return 0; var n = Number(String(v).replace(",", ".")); return isFinite(n) ? n : 0; }
+  // Eskuz idatzitako zenbakia: koma beti dezimala, puntua milakoak ("1.234,56") edo dezimala ("0.125").
+  // Hutsik = 0. Okerra, negatiboa edo anbiguoa ("1.234") = null, ez da asmatzen.
+  function irakurriZenbakia(v){
+    var s = String(v == null ? "" : v).trim();
+    if (!s) return 0;
+    if (/^[1-9]\d{0,2}(\.\d{3})+,\d+$/.test(s) || /^[1-9]\d{0,2}(\.\d{3}){2,}$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^\d*,\d+$/.test(s)) s = s.replace(",", ".");
+    else if (!/^(\d+|\d*\.\d+)$/.test(s) || /^(?!0+\.)\d{1,3}\.\d{3}$/.test(s)) return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+  function zenbakiErrorea(v){
+    var s = String(v).trim();
+    if (/^\d{1,3}\.\d{3}$/.test(s)) return "“" + s + "” ez dago argi. Idatzi " + s.replace(".", "") + " edo " + s.replace(".", ",") + ".";
+    return "“" + s + "” ez da zenbaki zuzena. Idatzi, adibidez, 1234,56.";
+  }
+  // Gordetako zenbakia eremuan komagaz erakutsi, barriro irakurtean balio bera emoteko.
+  function idatziZenbakia(n){
+    var s = String(n);
+    if (/e-/.test(s)) s = Number(n).toFixed(12).replace(/0+$/, "");
+    return s.replace(".", ",");
+  }
   function r2(n){ return Math.round((Number(n) || 0) * 100) / 100; }
   function rq(n){ return Math.round(n * 1e8) / 1e8; }
   function tkey(t){ return String(t || "").trim().toUpperCase(); }
@@ -470,12 +719,27 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   }
   function cls(n){ return n > 0.004 ? "pos" : (n < -0.004 ? "neg" : ""); }
   function fmtData(iso){ if (!iso) return ""; var p = iso.split("-"); return parseInt(p[2],10) + " " + MESE_LABURRAK[parseInt(p[1],10)-1] + " " + p[0]; }
-  function fmtDataBlock(iso){ var p = iso.split("-"); return parseInt(p[2],10) + "\n" + MESE_LABURRAK[parseInt(p[1],10)-1] + "\n" + p[0].slice(2); }
-  function toast(msg){
+  function fmtDataBlock(iso){ var p = iso.split("-"); return "<b>" + parseInt(p[2],10) + "</b><span>" + MESE_LABURRAK[parseInt(p[1],10)-1] + "</span>"; }
+  function hileIzena(ym){ var p = ym.split("-"), m = MESE_LABURRAK[parseInt(p[1],10)-1] || ""; return m.charAt(0).toUpperCase() + m.slice(1) + " " + p[0]; }
+  // Mezu laburra behean; ekintza = { testua, f } emonez gero, botoi bat (adib. "Desegin") 6 segunduz
+  function toast(msg, ekintza){
     var el = document.getElementById("toast");
-    el.textContent = msg; el.classList.add("show");
-    clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove("show"); }, 3200);
+    document.getElementById("toastTestua").textContent = msg;
+    var zaharra = el.querySelector("button"); if (zaharra) zaharra.remove();
+    el.classList.toggle("badu-ekintza", !!ekintza);
+    if (ekintza){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = ekintza.testua;
+      b.addEventListener("click", function(){ el.classList.remove("show"); clearTimeout(toast._t); ekintza.f(); });
+      el.appendChild(b);
+    }
+    el.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove("show"); }, ekintza ? 6000 : 3200);
   }
+  function bibratu(){ try { if (navigator.vibrate) navigator.vibrate(12); } catch (err){} }
+  // Azken aukerak gogoratu (mota ta plataforma), gailu bakoitzean
+  function azkenaIrakurri(){ try { return JSON.parse(localStorage.getItem("begiLuzeAzkena") || "{}") || {}; } catch (err){ return {}; } }
+  function azkenaGorde(o){ try { localStorage.setItem("begiLuzeAzkena", JSON.stringify(o)); } catch (err){} }
 
   /* ---------- Search: every typed word must appear (case/accent-insensitive) ---------- */
   function normTxt(x){ return String(x == null ? "" : x).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
@@ -485,7 +749,7 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     var t = normTxt(parts.join(" "));
     return q.split(/\s+/).every(function(w){ return t.indexOf(w) >= 0; });
   }
-  function ezEmaitzarik(){ return '<div class="empty">Ez dau emaitzarik.</div>'; }
+  function ezEmaitzarik(){ return '<div class="panel empty">Ez dau emaitzarik.</div>'; }
 
   /* ---------- Money in EUR ---------- */
   function tasa(r){ return num(r.eurTrukeTasa) || 1; }
@@ -563,9 +827,9 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   }
 
   /* ---------- Poltsiko Begie bridge (one-way) ---------- */
-  // Records dated before PB's start date are already inside PB's seed balance and PB can't show those months,
-  // so they stay in Begi Luze only (tax export, performance) and are not bridged.
-  function pbBialdu(rec){ return !!rec.data && rec.data >= S.pbHasiera; }
+  // Every realized result goes to PB, also those dated before PB's start date (2026-12-07): PB shows them in
+  // their own month but leaves them out of its balance, because its seed balance already contains them.
+  function pbBialdu(rec){ return !!rec.data; }
   function isSaveback(d){ return /saveback/i.test(d.oharra || ""); }
   // Saveback is income but goes straight into the ETF and never reaches Josu's account, so PB doesn't get it.
   function pbBialduEtekina(d){ return pbBialdu(d) && !isSaveback(d); }
@@ -753,6 +1017,7 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
 
   /* ---------- Rendering ---------- */
   var renderQueued = false;
+  var kargatuta = false;   // true lehenengo erosketa-snapshot errealaren ondoren (edo 4 s barru, offline gailu barrian)
   function renderAll(){
     if (renderQueued) return;
     renderQueued = true;
@@ -767,7 +1032,8 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   function izenaLaburra(p){ return p.izena || p.tikerra; }
 
   function renderZorroa(D){
-    var ps = Object.keys(D.t).map(function(k){ return D.t[k]; });
+    if (!kargatuta) return;   // lehenengo datuak heldu arte, HTMLko eskeletoa ikusgai
+    var ps =Object.keys(D.t).map(function(k){ return D.t[k]; });
     var ireki = ps.filter(function(p){ return p.irekita; });
     var balioOf = function(p){ return p.balioa !== null ? p.balioa : p.kostua; };
     ireki.sort(function(a, b){ return balioOf(b) - balioOf(a); });
@@ -784,22 +1050,55 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     var aldea = r2(balioa - zureDirue);
     var saldutakuek = ps.filter(function(p){ return p.salmentaNetoa !== 0; }).sort(function(a, b){ return a.errealizatua - b.errealizatua; });
 
+    // Itxura soilik: eraztuna (aldea / zure dirue) ta donuta (zorroaren banaketa). Kalkuluak goian dagoz, aldatu barik.
+    var DONUT_KOLOREAK = ["#f2c14e", "#6aa9e0", "#e8955a", "#4fc3c8", "#c8b98a"];
+    var KOLORE_GRISA = "#5d6b7a";
+    function eraztuna(p){
+      // Eskala logaritmikoa, %50ean beteta: +%10 ez dau arku txikia izaten
+      var r = 34, c = 2 * Math.PI * r, f = Math.min(1, Math.log(1 + Math.abs(p)) / Math.log(1.5));
+      return '<svg class="eraztuna" viewBox="0 0 84 84" role="img" aria-label="Eraztuna %50ean betetzen da"><title>Eraztuna %50ean betetzen da</title><circle class="ez-hondo" cx="42" cy="42" r="' + r + '"/>' +
+        '<circle class="ez-balio ' + (p < 0 ? "neg" : "pos") + '" cx="42" cy="42" r="' + r + '" stroke-dasharray="' + (f * c).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 42 42)"/>' +
+        '<text x="42" y="46" text-anchor="middle" class="ez-testua">' + escapeHtml(fmtPct(p)) + '</text></svg>';
+    }
+    function donuta(){
+      var zatiak = ireki.filter(function(p){ return balioOf(p) > 0; }).map(function(p){ return { n: izenaLaburra(p), v: balioOf(p) }; });
+      var tot = zatiak.reduce(function(a, z){ return a + z.v; }, 0);
+      if (zatiak.length < 2 || !(tot > 0)) return "";
+      var goian = zatiak.slice(0, 5), gainera = zatiak.slice(5).reduce(function(a, z){ return a + z.v; }, 0);
+      if (gainera > 0) goian.push({ n: "…", v: gainera, grisa: true });
+      var r = 30, c = 2 * Math.PI * r, cum = 0, arkuak = "", azalpena = "";
+      goian.forEach(function(z, i){
+        var f = z.v / tot, kol = z.grisa ? KOLORE_GRISA : DONUT_KOLOREAK[i % DONUT_KOLOREAK.length];
+        arkuak += '<circle cx="42" cy="42" r="' + r + '" fill="none" stroke="' + kol + '" stroke-width="12" stroke-dasharray="' + Math.max(0, f * c - 1.2).toFixed(2) + ' ' + c.toFixed(2) + '" stroke-dashoffset="' + (-cum * c).toFixed(2) + '" transform="rotate(-90 42 42)"/>';
+        cum += f;
+        azalpena += '<div class="dn-lerroa"><i style="background:' + kol + '"></i><span class="dn-izena">' + escapeHtml(z.n) + '</span><b>' + (f * 100).toLocaleString("de-DE", { maximumFractionDigits: 0 }) + ' %</b></div>';
+      });
+      return '<div class="hero-kutxa dn-kutxa"><svg class="donuta" viewBox="0 0 84 84" aria-hidden="true">' + arkuak + '</svg><div class="dn-azalpena">' + azalpena + '</div></div>';
+    }
+    var posKol = {};
+    ireki.filter(function(p){ return balioOf(p) > 0; }).forEach(function(p, i){ posKol[p.tikerra] = i < 5 ? DONUT_KOLOREAK[i] : KOLORE_GRISA; });
+    var aldePct = zureDirue > 0 ? aldea / zureDirue : null;
     $("hero").innerHTML =
-      '<div class="hero-row"><div class="hl">Saldutakuekin irabazi / galdute</div>' +
-        '<div class="hv ' + cls(errealizatua) + '">' + fmtEuro(errealizatua, true) + '</div>' +
-        '<div class="hs">Dibidenduek ta interesak aparte: <b class="' + cls(etekinak) + '">' + fmtEuro(etekinak, true) + '</b></div>' +
-        (saldutakuek.length ? '<details><summary>Zertan (' + saldutakuek.length + ')</summary><div class="mini-list">' +
-          saldutakuek.map(function(p){ return '<div class="mini-row"><span>' + escapeHtml(izenaLaburra(p)) + (p.irekita ? ' <span class="chip">zati bat</span>' : "") + '</span><span class="' + cls(p.errealizatua) + '">' + fmtEuro(p.errealizatua, true) + '</span></div>'; }).join("") +
-        '</div></details>' : "") +
-      '</div>' +
-      '<div class="hero-row"><div class="hl">Zure dirutik inbertituta</div>' +
-        '<div class="hv">' + fmtEuro(zureDirue) + '</div>' +
-        '<div class="hs">Oiñ dekozun ' + ireki.length + ' posiziñoetan' + (savebackNetoa > 0 ? ' (Saveback-en ' + fmtEuro(savebackNetoa) + ' barik)' : "") + '</div></div>' +
-      '<div class="hero-row"><div class="hl">Oiñ dana salduko bazendun</div>' +
+      '<div class="hero-kutxa hero-nagusia">' +
+        (aldePct === null ? "" : eraztuna(aldePct)) +
+        '<div class="hero-nagusia-info"><div class="hl">Oiñ dana salduko bazendun</div>' +
         '<div class="hv">' + fmtEuro(balioa) + '</div>' +
-        '<div class="hs"><b class="' + cls(aldea) + '">' + fmtEuro(aldea, true) + ' (' + fmtPct(zureDirue > 0 ? aldea / zureDirue : null) + ')</b> zure diruegaz konparauta</div>' +
-        (prezioBarik ? '<div class="warn">' + prezioBarik + ' posiziño prezio barik: euren kostuagaz kontauta.</div>' : "") +
-      '</div>';
+        '<div class="hs"><b class="' + cls(aldea) + '">' + fmtEuro(aldea, true) + ' (' + fmtPct(aldePct) + ')</b> zure diruegaz konparauta</div>' +
+        (aldePct === null ? "" : '<div class="hs ez-oharra">Eraztuna %50ean betetzen da</div>') + '</div>' +
+      '</div>' +
+      (prezioBarik ? '<div class="warn">' + prezioBarik + ' posiziño prezio barik: euren kostuagaz kontauta.</div>' : "") +
+      '<div class="hero-bikotea">' +
+        '<div class="hero-kutxa"><div class="hl">Zure dirutik inbertituta</div>' +
+          '<div class="hv">' + fmtEuro(zureDirue) + '</div>' +
+          '<div class="hs">Oiñ dekozun ' + ireki.length + ' posiziñoetan' + (savebackNetoa > 0 ? ' (Saveback-en ' + fmtEuro(savebackNetoa) + ' barik)' : "") + '</div></div>' +
+        '<div class="hero-kutxa"><div class="hl">Saldutakuekin irabazi / galdute</div>' +
+          '<div class="hv ' + cls(errealizatua) + '">' + fmtEuro(errealizatua, true) + '</div>' +
+          '<div class="hs">Dibidenduek ta interesak aparte: <b class="' + cls(etekinak) + '">' + fmtEuro(etekinak, true) + '</b></div>' +
+          (saldutakuek.length ? '<details><summary>Zertan (' + saldutakuek.length + ')</summary><div class="mini-list">' +
+            saldutakuek.map(function(p){ return '<div class="mini-row"><span>' + escapeHtml(izenaLaburra(p)) + (p.irekita ? ' <span class="chip">zati bat</span>' : "") + '</span><span class="' + cls(p.errealizatua) + '">' + fmtEuro(p.errealizatua, true) + '</span></div>'; }).join("") +
+          '</div></details>' : "") +
+        '</div>' +
+      '</div>' + donuta();
 
     var pd = S.konfig.prezioakEguneratuta;
     $("prezioHint").textContent = pd ? "Prezioak: " + fmtData(pd.slice(0,10)) : "";
@@ -808,17 +1107,22 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     var ikusgai = ireki.filter(function(p){
       return bat("zorroa", [p.tikerra, p.izena, p.klase, Object.keys(p.plataformak).join(" "), p.lotak.map(function(l){ return l.e.helburua || ""; }).join(" ")]);
     });
-    if (!ireki.length){ el.innerHTML = '<div class="empty">Ez dau posiziño irekirik. Sakatu + erosketa bat gehitzeko.</div>'; return; }
+    if (!ireki.length){ el.innerHTML = '<div class="panel empty"><b>Ez dau posiziño irekirik</b>Lehenengo erosketie gehitu ta hemen agertuko da.<br><button class="btn btn-primary" type="button" data-barrie="erosketa">Erosketa gehitu</button></div>'; return; }
     if (!ikusgai.length){ el.innerHTML = ezEmaitzarik(); return; }
-    el.innerHTML = ikusgai.map(function(p){
+    var maxPl = 0.01;
+    ikusgai.forEach(function(p){ if (p.latentea !== null && p.kostua > 0) maxPl = Math.max(maxPl, Math.abs(p.latentea / p.kostua)); });
+    el.innerHTML = '<div class="panel zerrenda">' + ikusgai.map(function(p){
       var pr = p.prezioa, old = !pr || dayDiff(String(pr.data).slice(0,10), todayStr()) > 7;
-      return '<div class="panel pos-card" data-t="' + escapeHtml(p.tikerra) + '">' +
+      var pisua = balioa > 0 ? Math.max(0, balioOf(p) / balioa) : 0;
+      return '<div class="pos-card" role="button" tabindex="0" data-t="' + escapeHtml(p.tikerra) + '" style="box-shadow:inset 3px 0 0 ' + (posKol[p.tikerra] || KOLORE_GRISA) + '">' +
         '<div class="info"><div class="nm">' + escapeHtml(izenaLaburra(p)) + '</div>' +
-          '<div class="sub">' + Object.keys(p.plataformak).map(escapeHtml).join(", ") + (p.klase === "Fondo" ? " · traspasau leike" : "") + (old ? ' · <span class="neg">' + (pr ? "prezio zarra" : "prezio barik") + '</span>' : "") + '</div></div>' +
+          '<div class="sub">' + Object.keys(p.plataformak).map(escapeHtml).join(", ") + (p.klase === "Fondo" ? " · traspasau leike" : "") + (old ? ' · <span class="neg">' + (pr ? "prezio zarra" : "prezio barik") + '</span>' : (p.balioa === null ? ' · <span class="neg">truke-tasa barik</span>' : "")) + '</div>' +
+          '<div class="pisua-lerroa"><div class="pisua"><i style="width:' + (pisua * 100).toFixed(1) + '%"></i></div><span>Zorroaren % ' + (pisua * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + '</span></div></div>' +
         '<div class="val"><b>' + fmtEuro(balioOf(p)) + '</b>' +
-          (p.latentea === null ? '<span class="muted">—</span>' : '<span class="' + cls(p.latentea) + '">' + fmtEuro(p.latentea, true) + ' · ' + fmtPct(p.latentea / p.kostua) + '</span>') +
+          (p.latentea === null ? '<span class="muted">kostuan</span>' : '<span class="' + cls(p.latentea) + '">' + fmtEuro(p.latentea, true) + ' · ' + fmtPct(p.latentea / p.kostua) + '</span>') +
+          (p.latentea !== null && p.kostua > 0 ? '<div class="pl-barra"><i class="' + (p.latentea < 0 ? "neg" : "pos") + '" style="width:' + Math.max(4, Math.min(100, Math.abs(p.latentea / p.kostua) / maxPl * 100)).toFixed(0) + '%"></i></div>' : "") +
         '</div></div>';
-    }).join("");
+    }).join("") + '</div>';
   }
 
   function allRecords(){
@@ -833,10 +1137,13 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   }
 
   function renderHistoria(){
-    var recs = allRecords().filter(function(x){ return histFilter === "dana" || x.mota === histFilter; });
     var el = document.getElementById("histList");
-    if (!recs.length){ el.innerHTML = '<div class="empty">Ez dau mugimendurik.</div>'; return; }
-    var html = recs.map(function(x){
+    if (!kargatuta){ el.innerHTML = '<div class="panel zerrenda"><div class="skel-errenkada"></div><div class="skel-errenkada"></div><div class="skel-errenkada"></div></div>'; return; }
+    var guztiak = allRecords();
+    if (!guztiak.length){ el.innerHTML = '<div class="panel empty"><b>Ez dau mugimendurik</b>Erosketak, salmentak ta dibidenduek hemen agertuko dire.<br><button class="btn btn-primary" type="button" data-barrie="erosketa">Erosketa gehitu</button></div>'; return; }
+    // Bilaketiek iragazten dau lehenengo, gero zenbatu mota bakoitzeko (iragazki-txipetan agertzeko)
+    var zenbak = { dana: 0, erosketa: 0, salmenta: 0, dibidendua: 0, traspasoa: 0 };
+    var errenkadak = guztiak.map(function(x){
       var r = x.r, title, chip, amount, sub = "";
       if (x.mota === "erosketa"){
         title = tkey(r.tikerra) + (r.izena ? " · " + r.izena : "");
@@ -865,14 +1172,31 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
         amount = '<span>' + fmtEuro(r.mota === "Erretirada" ? -eskudiruEur(r) : eskudiruEur(r), true) + '</span>';
         sub = fmtMoney(r.zenbatekoa, r.txanpona);
       }
-      if (!bat("historia", [title, x.mota, r.mota || "", r.tikerra || "", r.nondik || "", r.nora || "", r.izena || "", r.plataforma, sub, r.data, fmtData(r.data), r.helburua || "", r.oharra || ""])) return "";
-      return '<div class="panel row-card" data-mota="' + x.mota + '" data-id="' + escapeHtml(r.id) + '">' +
+      if (!bat("historia", [title, x.mota, r.mota || "", r.tikerra || "", r.nondik || "", r.nora || "", r.izena || "", r.plataforma, sub, r.data, fmtData(r.data), r.helburua || "", r.oharra || ""])) return null;
+      zenbak.dana++; if (zenbak[x.mota] !== undefined) zenbak[x.mota]++;
+      return { mota: x.mota, hilea: String(r.data || "").slice(0, 7), html: '<div class="row-card" role="button" tabindex="0" data-mota="' + x.mota + '" data-id="' + escapeHtml(r.id) + '">' +
         '<div class="row-date">' + fmtDataBlock(r.data) + '</div>' +
         '<div class="row-info"><div class="row-title">' + escapeHtml(title) + '</div>' +
-        '<div class="row-meta">' + chip + '<span class="chip">' + escapeHtml(r.plataforma || "—") + '</span><span>' + escapeHtml(sub) + '</span></div></div>' +
-        '<div class="row-amount">' + amount + '</div></div>';
-    }).join("");
-    el.innerHTML = html || ezEmaitzarik();
+        '<div class="row-meta">' + chip + '<span class="testua">' + escapeHtml(sub + " · " + (r.plataforma || "—")) + '</span></div></div>' +
+        '<div class="row-amount">' + amount + '</div></div>' };
+    }).filter(Boolean);
+    Array.prototype.forEach.call(document.querySelectorAll("#histFilter .filter-chip"), function(b){
+      var z = zenbak[b.getAttribute("data-f")];
+      b.querySelector(".zenb").textContent = z ? String(z) : "";
+    });
+    var ikusgai = errenkadak.filter(function(x){ return histFilter === "dana" || x.mota === histFilter; });
+    if (!ikusgai.length){ el.innerHTML = ezEmaitzarik(); return; }
+    // Hilabeteka taldekatu
+    var html = "", unekoa = null;
+    ikusgai.forEach(function(x){
+      if (x.hilea !== unekoa){
+        if (unekoa !== null) html += '</div>';
+        unekoa = x.hilea;
+        html += '<div class="hile-burua"><span>' + escapeHtml(hileIzena(x.hilea)) + '</span></div><div class="panel zerrenda">';
+      }
+      html += x.html;
+    });
+    el.innerHTML = html + '</div>';
   }
 
   function banaketaTaula(lotBanaketa){
@@ -932,14 +1256,17 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   }
   function batu(rows, f){ return r2(rows.reduce(function(a, x){ return a + f(x); }, 0)); }
 
-  // Savings-base tax brackets (2025+): 19% / 21% / 23% / 27% / 30%.
-  function zergaAurrezkia(b){
-    var tarteak = [[6000, 0.19], [50000, 0.21], [200000, 0.23], [300000, 0.27], [Infinity, 0.30]], z = 0, behekoa = 0;
+  // Bizkaia (Hacienda Foral) savings-base scale. 2026+: NF 2/2025 (9 brackets 19-28%); up to 2025: old 5-bracket scale 20-25%.
+  // Both tables come from secondary sources (guiafiscal.es, mapafiscal.es), not checked against the BOB.
+  var AURREZKI_TARIFA_2026 = [[7500, 0.19], [15000, 0.20], [30000, 0.22], [50000, 0.24], [90000, 0.255], [120000, 0.26], [240000, 0.265], [300000, 0.27], [Infinity, 0.28]];
+  var AURREZKI_TARIFA_LEHENA = [[2500, 0.20], [10000, 0.21], [15000, 0.22], [30000, 0.23], [Infinity, 0.25]];
+  function zergaAurrezkia(b, urtea){
+    var tarteak = Number(urtea) >= 2026 ? AURREZKI_TARIFA_2026 : AURREZKI_TARIFA_LEHENA, z = 0, behekoa = 0;
     tarteak.forEach(function(t){ if (b > behekoa) z += (Math.min(b, t[0]) - behekoa) * t[1]; behekoa = t[0]; });
     return r2(z);
   }
-  // Art. 49 LIRPF: the sales balance (G) and capital income (R) offset each other up to 25% of the other's
-  // positive balance; negative leftovers carry forward 4 years (same category first, then the 25% limit).
+  // Bizkaia (NF 13/2013 art. 66): capital gains/losses (G) offset only each other, capital income (R) only each other,
+  // NO cross-offset and no % limit. A negative balance carries forward 4 years against the same type only.
   function konpentsazioa(urtea, D){
     var G = {}, R = {}, A = {}, y0 = Number(urtea);
     S.salmentak.forEach(function(s){ var y = s.data.slice(0,4), r = D.fifo.salm[s.id]; G[y] = r2((G[y] || 0) + (r ? r.irabazia : 0)); });
@@ -948,24 +1275,16 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     var pendG = [], pendR = [], out = null;
     function bizirik(p, y){ return p.urtea >= y - 4 && p.zenbat > 0.004; }
     for (var y = hasi; y <= y0; y++){
-      var g = G[y] || 0, r = R[y] || 0, muGR = 0.25 * Math.max(r, 0), muRG = 0.25 * Math.max(g, 0), gurutze = 0, aurrekoak = 0, x;
-      if (g < 0 && r > 0){ x = Math.min(-g, muGR); r -= x; g += x; muGR -= x; gurutze += x; }
-      if (r < 0 && g > 0){ x = Math.min(-r, muRG); g -= x; r += x; muRG -= x; gurutze += x; }
+      var g = G[y] || 0, r = R[y] || 0, aurrekoak = 0, x;
       pendG = pendG.filter(function(p){ return bizirik(p, y); });
       pendR = pendR.filter(function(p){ return bizirik(p, y); });
-      pendG.forEach(function(p){
-        x = Math.min(p.zenbat, Math.max(g, 0)); g -= x; p.zenbat -= x; aurrekoak += x;
-        x = Math.min(p.zenbat, Math.max(r, 0), muGR); r -= x; muGR -= x; p.zenbat -= x; aurrekoak += x;
-      });
-      pendR.forEach(function(p){
-        x = Math.min(p.zenbat, Math.max(r, 0)); r -= x; p.zenbat -= x; aurrekoak += x;
-        x = Math.min(p.zenbat, Math.max(g, 0), muRG); g -= x; muRG -= x; p.zenbat -= x; aurrekoak += x;
-      });
+      pendG.forEach(function(p){ x = Math.min(p.zenbat, Math.max(g, 0)); g -= x; p.zenbat -= x; aurrekoak += x; });
+      pendR.forEach(function(p){ x = Math.min(p.zenbat, Math.max(r, 0)); r -= x; p.zenbat -= x; aurrekoak += x; });
       if (g < 0){ pendG.push({ urtea: y, zenbat: -g }); g = 0; }
       if (r < 0){ pendR.push({ urtea: y, zenbat: -r }); r = 0; }
       if (y === y0){
-        var oinarria = r2(g + r), zerga = zergaAurrezkia(oinarria), atx = A[y] || 0;
-        out = { G: G[y] || 0, R: R[y] || 0, gurutze: r2(gurutze), aurrekoak: r2(aurrekoak), oinarria: oinarria, zerga: zerga,
+        var oinarria = r2(g + r), zerga = zergaAurrezkia(oinarria, y), atx = A[y] || 0;
+        out = { G: G[y] || 0, R: R[y] || 0, gurutze: 0, aurrekoak: r2(aurrekoak), oinarria: oinarria, zerga: zerga,
           atxikita: r2(atx), aldea: r2(zerga - atx),
           pendiente: pendG.concat(pendR).filter(function(p){ return p.zenbat > 0.004; }).map(function(p){ return { urtea: p.urtea, zenbat: r2(p.zenbat), muga: p.urtea + 4 }; }) };
       }
@@ -975,17 +1294,18 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   function konpentsazioPanela(y, D){
     var K = konpentsazioa(y, D);
     function row(l, v, c){ return '<div class="mini-row"><span>' + l + '</span><span class="' + (c || "") + '">' + v + '</span></div>'; }
-    return '<div class="panel" style="padding:12px 14px;margin-bottom:16px"><h3 style="font-size:1rem;margin-bottom:6px">Laburpena (zenbatetsia)</h3><div class="mini-list">' +
-      row("Salmentak", fmtEuro(K.G, true), cls(K.G)) +
-      row("Interes, dibidendu ta besteak (gordina)", fmtEuro(K.R, true)) +
-      (K.gurutze ? row("Galerak etekinekaz konpentsauta (% 25 muga)", fmtEuro(K.gurutze)) : "") +
+    var oG = Math.max(0, K.G), oR = Math.max(0, K.R), oT = oG + oR;
+    var barra = oT > 0 ? '<div class="er-barra" aria-hidden="true"><i style="width:' + (oG / oT * 100).toFixed(1) + '%;background:var(--accent)"></i><i style="width:' + (oR / oT * 100).toFixed(1) + '%;background:var(--accent-2)"></i></div>' : "";
+    return '<div class="panel" style="padding:12px 14px;margin-bottom:16px"><h3 style="font-size:1rem;margin-bottom:6px">Laburpena (zenbatetsia)</h3>' + barra + '<div class="mini-list">' +
+      row('<i class="puntu" style="background:var(--accent)"></i>Salmentak', fmtEuro(K.G, true), cls(K.G)) +
+      row('<i class="puntu" style="background:var(--accent-2)"></i>Interes, dibidendu ta besteak (gordina)', fmtEuro(K.R, true)) +
       (K.aurrekoak ? row("Aurreko urteetako galerak aplikauta", fmtEuro(K.aurrekoak)) : "") +
       row("Zerga-oinarria", fmtEuro(K.oinarria)) +
       row("Zerga zenbatetsia", fmtEuro(K.zerga)) +
       row("Atxikita jada", fmtEuro(K.atxikita)) +
       row("<b>" + (K.aldea > 0 ? "Ordaintzeko" : "Itzultzeko") + "</b>", "<b>" + fmtEuro(Math.abs(K.aldea)) + "</b>", K.aldea > 0 ? "neg" : "pos") +
       K.pendiente.map(function(p){ return row("Hurrengo urteetarako galerak (" + p.urtea + "koak, " + p.muga + " arte)", fmtEuro(p.zenbat)); }).join("") +
-      '</div><div class="hint">Aurrezkiaren zatia bakarrik; azken emaitza zure errenta osoaren araberakoa da.</div></div>';
+      '</div><div class="hint">Bizkaiko Ogasun Foralaren arauak: salmentetako galerak salmentetako irabaziekin bakarrik konpentsetan dira (4 urtez), ez interesekin. Aurrezkiaren zatia bakarrik; azken emaitza zure errenta osoaren araberakoa da. Zerga-tarteak ez dira BOBekin egiaztatu.</div></div>';
   }
 
   function renderErrenta(D){
@@ -1045,9 +1365,12 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   function renderSyncStatus(){
     var el = document.getElementById("syncStatus");
     var anyPending = Object.keys(syncPending).some(function(k){ return syncPending[k]; });
-    if (!isOnline){ el.textContent = "Offline"; el.className = "sync-status offline"; }
-    else if (anyPending){ el.textContent = "Ez dau sinkronizeuta"; el.className = "sync-status pending"; }
-    else { el.textContent = "Sinkronizeuta"; el.className = "sync-status online"; }
+    var testua, klasea;
+    if (!isOnline){ testua = "Offline"; klasea = "offline"; }
+    else if (anyPending){ testua = "Ez dau sinkronizeuta"; klasea = "pending"; }
+    else { testua = "Sinkronizeuta"; klasea = "online"; }
+    el.innerHTML = '<span class="testua">' + testua + '</span>';
+    el.title = testua; el.className = "sync-status " + klasea;
   }
   window.addEventListener("online", function(){ isOnline = true; renderSyncStatus(); });
   window.addEventListener("offline", function(){ isOnline = false; renderSyncStatus(); });
@@ -1058,6 +1381,7 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
       onSnapshot(collection(db, pair[1]), opts, function(snap){
         S[pair[0]] = snap.docs.map(function(d){ var x = d.data(); x.id = d.id; return x; });
         syncPending[pair[0]] = snap.metadata.hasPendingWrites;
+        if (pair[0] === "erosketak" && (!snap.metadata.fromCache || snap.docs.length)) kargatuta = true;
         renderAll(); renderSyncStatus();
       }, function(err){ console.error("Sinkronizazio errorea (" + pair[1] + "):", err); });
     });
@@ -1082,6 +1406,8 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
       renderAll(); renderSyncStatus();
     }, function(err){ console.error("Sinkronizazio errorea (konfig):", err); });
   }
+  // Gailu barrian offline ta cache barik: 4 s barru eskeletoa kendu ta egoera hutsa erakutsi
+  setTimeout(function(){ if (!kargatuta){ kargatuta = true; renderAll(); } }, 4000);
   function saveKonfig(patch){ return setDoc(doc(db, "begiLuze", "konfig"), patch, { merge: true }); }
 
   /* ---------- Twelve Data ---------- */
@@ -1198,41 +1524,44 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     $("tasaHint").textContent = "Tasa ekarten...";
     trukeTasaDatan(ccy, data).then(function(r){
       if ($("fTxanpona").value !== ccy || $("fData").value !== data) return;
-      $("fTasa").value = String(r.tasa);
+      $("fTasa").value = idatziZenbakia(r.tasa);
       $("tasaHint").textContent = "1 " + ccy + " = " + fmtNum(r.tasa, 6) + " € (" + fmtData(r.data) + "ko itxierie)";
       updatePreview();
     }).catch(function(err){ $("tasaHint").textContent = "Ezin izan da tasa ekarri: " + err.message; });
   }
 
-  function readForm(){
+  // txarrak: zenbaki okerra daben eremuen id-ak hemen batzen dira.
+  function readForm(txarrak){
+    function zenb(id){ var n = irakurriZenbakia($(id).value); if (n === null) txarrak.push(id); return n || 0; }
     var mota = getSeg("segMota");
     if (mota === "traspasoa") return {
       data: $("fData").value, plataforma: $("fPlataforma").value, nondik: tkey($("fNondik").value), nora: tkey($("fNora").value),
-      izena: $("fNoraIzena").value.trim(), klase: "Fondo", kopuruaIrten: num($("fKopIrten").value), kopuruaSartu: num($("fKopSartu").value),
-      balioa: num($("fBalioa").value) || null, txanpona: "EUR", eurTrukeTasa: 1
+      izena: $("fNoraIzena").value.trim(), klase: "Fondo", kopuruaIrten: zenb("fKopIrten"), kopuruaSartu: zenb("fKopSartu"),
+      balioa: zenb("fBalioa") || null, txanpona: "EUR", eurTrukeTasa: 1
     };
-    var base = { data: $("fData").value, plataforma: $("fPlataforma").value, txanpona: $("fTxanpona").value, eurTrukeTasa: $("fTxanpona").value === "EUR" ? 1 : num($("fTasa").value) };
+    var base = { data: $("fData").value, plataforma: $("fPlataforma").value, txanpona: $("fTxanpona").value, eurTrukeTasa: $("fTxanpona").value === "EUR" ? 1 : zenb("fTasa") };
     if (mota === "erosketa") return Object.assign(base, {
       tikerra: tkey($("fTikerra").value), izena: $("fIzena").value.trim(), klase: $("fKlase").value,
-      kopurua: num($("fKopurua").value), prezioa: num($("fPrezioa").value),
-      komisioa: num($("fKomisioa").value), bestelakoGastuak: num($("fGastuak").value), helburua: $("fHelburua").value.trim()
+      kopurua: zenb("fKopurua"), prezioa: zenb("fPrezioa"),
+      komisioa: zenb("fKomisioa"), bestelakoGastuak: zenb("fGastuak"), helburua: $("fHelburua").value.trim()
     });
     if (mota === "salmenta") return Object.assign(base, {
-      tikerra: tkey($("fTikerra").value), kopurua: num($("fKopurua").value), salmentaPrezioa: num($("fPrezioa").value),
-      komisioa: num($("fKomisioa").value), bestelakoGastuak: num($("fGastuak").value)
+      tikerra: tkey($("fTikerra").value), kopurua: zenb("fKopurua"), salmentaPrezioa: zenb("fPrezioa"),
+      komisioa: zenb("fKomisioa"), bestelakoGastuak: zenb("fGastuak")
     });
     if (mota === "dibidendua"){
       var dm = getSeg("segDibMota");
       return Object.assign(base, {
         mota: dm, tikerra: tkey($("fTikerra").value) || null,
-        zenbatekoBorobila: num($("fBorobila").value), atxikipena: num($("fAtxikipena").value)
+        zenbatekoBorobila: zenb("fBorobila"), atxikipena: zenb("fAtxikipena")
       });
     }
-    return Object.assign(base, { mota: getSeg("segEskMota"), zenbatekoa: num($("fZenbatekoa").value) });
+    return Object.assign(base, { mota: getSeg("segEskMota"), zenbatekoa: zenb("fZenbatekoa") });
   }
 
   function updatePreview(){
-    var mota = getSeg("segMota"), d = readForm(), el = $("recPreview"), html = "";
+    var mota = getSeg("segMota"), txarrak = [], d = readForm(txarrak), el = $("recPreview"), html = "";
+    if (txarrak.length){ el.innerHTML = '<span class="neg">' + escapeHtml(zenbakiErrorea($(txarrak[0]).value)) + '</span>'; return; }
     if (mota === "erosketa" && d.kopurua > 0 && d.prezioa > 0){
       html = "Kostu totala: <b>" + fmtEuro(erosketaKostua(d)) + "</b>";
     } else if (mota === "salmenta" && d.tikerra){
@@ -1291,14 +1620,14 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     $("fTikerra").value = rec.tikerra || "";
     $("fIzena").value = rec.izena || "";
     $("fKlase").value = rec.klase || "Akzioa";
-    $("fKopurua").value = rec.kopurua != null ? String(rec.kopurua) : "";
-    $("fPrezioa").value = mota === "salmenta" ? (rec.salmentaPrezioa != null ? String(rec.salmentaPrezioa) : "") : (rec.prezioa != null ? String(rec.prezioa) : "");
-    $("fBorobila").value = rec.zenbatekoBorobila != null ? String(rec.zenbatekoBorobila) : "";
-    $("fAtxikipena").value = rec.atxikipena ? String(rec.atxikipena) : "";
-    $("fZenbatekoa").value = rec.zenbatekoa != null ? String(rec.zenbatekoa) : "";
-    $("fTasa").value = rec.eurTrukeTasa != null ? String(rec.eurTrukeTasa) : "";
-    $("fKomisioa").value = rec.komisioa ? String(rec.komisioa) : "";
-    $("fGastuak").value = rec.bestelakoGastuak ? String(rec.bestelakoGastuak) : "";
+    $("fKopurua").value = rec.kopurua != null ? idatziZenbakia(rec.kopurua) : "";
+    $("fPrezioa").value = mota === "salmenta" ? (rec.salmentaPrezioa != null ? idatziZenbakia(rec.salmentaPrezioa) : "") : (rec.prezioa != null ? idatziZenbakia(rec.prezioa) : "");
+    $("fBorobila").value = rec.zenbatekoBorobila != null ? idatziZenbakia(rec.zenbatekoBorobila) : "";
+    $("fAtxikipena").value = rec.atxikipena ? idatziZenbakia(rec.atxikipena) : "";
+    $("fZenbatekoa").value = rec.zenbatekoa != null ? idatziZenbakia(rec.zenbatekoa) : "";
+    $("fTasa").value = rec.eurTrukeTasa != null ? idatziZenbakia(rec.eurTrukeTasa) : "";
+    $("fKomisioa").value = rec.komisioa ? idatziZenbakia(rec.komisioa) : "";
+    $("fGastuak").value = rec.bestelakoGastuak ? idatziZenbakia(rec.bestelakoGastuak) : "";
     $("fHelburua").value = rec.helburua || "";
     var D0 = kalkulatuDana();
     var fondoak = Object.keys(D0.t).filter(function(k){ return D0.t[k].irekita && D0.t[k].klase === "Fondo"; });
@@ -1307,17 +1636,62 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     if (rec.nondik) $("fNondik").value = tkey(rec.nondik);
     $("fNora").value = rec.nora || "";
     $("fNoraIzena").value = mota === "traspasoa" ? (rec.izena || "") : "";
-    $("fKopIrten").value = rec.kopuruaIrten != null ? String(rec.kopuruaIrten) : "";
-    $("fKopSartu").value = rec.kopuruaSartu != null ? String(rec.kopuruaSartu) : "";
-    $("fBalioa").value = rec.balioa ? String(rec.balioa) : "";
+    $("fKopIrten").value = rec.kopuruaIrten != null ? idatziZenbakia(rec.kopuruaIrten) : "";
+    $("fKopSartu").value = rec.kopuruaSartu != null ? idatziZenbakia(rec.kopuruaSartu) : "";
+    $("fBalioa").value = rec.balioa ? idatziZenbakia(rec.balioa) : "";
+    garbituErrorea();
     applyMota();
-    recModal.classList.add("open");
+    irekiModala(recModal);
+    $("recForm").querySelector(".modal-body").scrollTop = 0;
   }
-  function closeRecForm(){ recModal.classList.remove("open"); editing = null; }
+  function closeRecForm(){ itxiModala(recModal); editing = null; }
 
-  $("fab").addEventListener("click", function(){ openRecForm("erosketa", null); });
+  /* ---------- Modalak: ireki/itxi, gorputzaren korritzea blokeau, fokua itzuli ---------- */
+  var fokuAurrekoa = null;
+  function irekiModala(m){
+    if (!document.querySelector(".modal-overlay.open")) fokuAurrekoa = document.activeElement;
+    m.classList.add("open"); document.body.classList.add("modal-irekita");
+    // Teklatua dauen gailuetan bakarrik fokua barrura (mugikorrean teklatua ez zabaltzeko)
+    if (window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches){
+      setTimeout(function(){ var b = m.querySelector("[data-itxi]"); if (b) b.focus(); }, 30);
+    }
+  }
+  function itxiModala(m){
+    m.classList.remove("open");
+    if (!document.querySelector(".modal-overlay.open")){
+      document.body.classList.remove("modal-irekita");
+      if (fokuAurrekoa && fokuAurrekoa.focus) try { fokuAurrekoa.focus({ preventScroll: true }); } catch (err){}
+      fokuAurrekoa = null;
+    }
+  }
+  function garbituErrorea(){
+    var e = $("recErrorea"); e.textContent = ""; e.classList.remove("ikusgai");
+    Array.prototype.forEach.call(recForm.querySelectorAll(".field.okerra"), function(f){ f.classList.remove("okerra"); });
+  }
+  // Formularioko akatsa leiho barruan erakutsi (alert() barik) ta eremua markau
+  function formErrorea(msg, eremuId){
+    garbituErrorea();
+    var e = $("recErrorea"); e.textContent = msg; e.classList.add("ikusgai");
+    if (eremuId && $(eremuId)){
+      var f = $(eremuId).closest(".field"); if (f) f.classList.add("okerra");
+      try { $(eremuId).focus({ preventScroll: false }); } catch (err){}
+    }
+    bibratu();
+    return false;
+  }
+
+  function berriaIreki(mota){
+    var a = azkenaIrakurri();
+    openRecForm(mota || a.mota || "erosketa", null);
+    if (a.plataforma && S.konfig.plataformak.indexOf(a.plataforma) >= 0) $("fPlataforma").value = a.plataforma;
+  }
+  $("fab").addEventListener("click", function(){ berriaIreki(); });
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("[data-barrie]"); if (b) berriaIreki(b.getAttribute("data-barrie"));
+  });
   $("btnRecCancel").addEventListener("click", closeRecForm);
-  recModal.addEventListener("click", function(e){ if (e.target === recModal) closeRecForm(); });
+  recModal.addEventListener("click", function(e){ if (e.target === recModal || e.target.closest("[data-itxi]")) closeRecForm(); });
+  recForm.addEventListener("input", function(e){ var f = e.target.closest(".field.okerra"); if (f) f.classList.remove("okerra"); });
   ["segMota", "segDibMota", "segEskMota"].forEach(function(id){
     $(id).addEventListener("click", function(e){
       var b = e.target.closest("button"); if (!b) return;
@@ -1348,47 +1722,63 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
 
   recForm.addEventListener("submit", function(e){
     e.preventDefault();
-    var mota = getSeg("segMota"), d = readForm();
-    if (!d.data) return alert("Data falta da.");
-    if (d.txanpona !== "EUR" && !(d.eurTrukeTasa > 0)) return alert("EUR truke-tasa falta da.");
-    if ((mota === "erosketa" || mota === "salmenta") && !d.tikerra) return alert("Ticker/ISIN falta da.");
-    if (mota === "dibidendua" && d.mota === "Dibidendua" && !d.tikerra) return alert("Dibidenduek tikerra ber dedia.");
-    if ((mota === "erosketa" || mota === "salmenta") && !(d.kopurua > 0)) return alert("Unitateak 0 baino gehiau izan ber die.");
-    if (mota === "erosketa" && !(d.prezioa > 0)) return alert("Prezioa 0 baino handiaue izan ber da.");
-    if (mota === "salmenta" && !(d.salmentaPrezioa >= 0)) return alert("Prezioa ez da zuzena.");
-    if (mota === "dibidendua" && !(d.zenbatekoBorobila > 0)) return alert("Zenbatekoa 0 baino handiaue izan ber da.");
-    if (mota === "dibidendua" && d.atxikipena > d.zenbatekoBorobila) return alert("Atxikipena ezin da gordina baino handiaue izan.");
-    if (mota === "eskudirue" && !(d.zenbatekoa > 0)) return alert("Zenbatekoa 0 baino handiaue izan ber da.");
+    var mota = getSeg("segMota"), txarrak = [], d = readForm(txarrak);
+    garbituErrorea();
+    var E = formErrorea;
+    if (txarrak.length) return E(zenbakiErrorea($(txarrak[0]).value), txarrak[0]);
+    if (!d.data) return E("Data falta da.", "fData");
+    if (mota !== "traspasoa" && d.txanpona !== "EUR" && !(d.eurTrukeTasa > 0)) return E("EUR truke-tasa falta da.", "fTasa");
+    if ((mota === "erosketa" || mota === "salmenta") && !d.tikerra) return E("Ticker/ISIN falta da.", "fTikerra");
+    if (mota === "dibidendua" && d.mota === "Dibidendua" && !d.tikerra) return E("Dibidenduek tikerra ber dedia.", "fTikerra");
+    if ((mota === "erosketa" || mota === "salmenta") && !(d.kopurua > 0)) return E("Unitateak 0 baino gehiau izan ber die.", "fKopurua");
+    if (mota === "erosketa" && !(d.prezioa > 0)) return E("Prezioa 0 baino handiaue izan ber da.", "fPrezioa");
+    if (mota === "salmenta" && !(d.salmentaPrezioa >= 0)) return E("Prezioa ez da zuzena.", "fPrezioa");
+    if (mota === "dibidendua" && !(d.zenbatekoBorobila > 0)) return E("Zenbatekoa 0 baino handiaue izan ber da.", "fBorobila");
+    if (mota === "dibidendua" && d.atxikipena > d.zenbatekoBorobila) return E("Atxikipena ezin da gordina baino handiaue izan.", "fAtxikipena");
+    if (mota === "eskudirue" && !(d.zenbatekoa > 0)) return E("Zenbatekoa 0 baino handiaue izan ber da.", "fZenbatekoa");
     if (mota === "traspasoa"){
-      if (!d.nondik || !d.nora) return alert("Nondik ta nora falta dira.");
-      if (d.nondik === d.nora) return alert("Fondo bera da.");
-      if (!(d.kopuruaIrten > 0) || !(d.kopuruaSartu > 0)) return alert("Unitateak 0 baino gehiau izan ber die.");
-      if (klaseOf(d.nondik) !== "Fondo") return alert("Traspasoak fondoen artean bakarrik egin leikez (ETFak ez).");
+      if (!d.nondik || !d.nora) return E("Nondik ta nora falta dira.", d.nondik ? "fNora" : "fNondik");
+      if (d.nondik === d.nora) return E("Fondo bera da.", "fNora");
+      if (!(d.kopuruaIrten > 0) || !(d.kopuruaSartu > 0)) return E("Unitateak 0 baino gehiau izan ber die.", d.kopuruaIrten > 0 ? "fKopSartu" : "fKopIrten");
+      if (klaseOf(d.nondik) !== "Fondo") return E("Traspasoak fondoen artean bakarrik egin leikez (ETFak ez).", "fNondik");
     }
     var prefix = { erosketa: "e", salmenta: "s", dibidendua: "d", eskudirue: "k", traspasoa: "t" }[mota];
     var id = editing ? editing.id : newId(prefix);
     var arr = { erosketa: S.erosketak, salmenta: S.salmentak, dibidendua: S.dibidenduak, eskudirue: S.eskudirue, traspasoa: S.traspasoak }[mota];
     var existing = arr.filter(function(r){ return r.id === id; })[0];
+    // Formularioak erakusten ez dituen eremuak (oharra, iturria, trId...) gorde: dokumentu osoa barriro idazten da.
+    d = Object.assign({}, existing, d);
     d.createdAt = existing && existing.createdAt ? existing.createdAt : nowIso();
     d.eguneratuta = nowIso();
+    var barria = !editing;
     try {
       aplikatuAldaketa(mota, id, d).catch(function(err){ alert("Ezin izan da gorde: " + err.message); });
+      if (barria) azkenaGorde({ mota: mota, plataforma: d.plataforma });
       closeRecForm();
+      bibratu();
       toast(isOnline ? "Gordeta" : "Gordeta (sinkronizeu barik)");
-    } catch (err){ alert(err.message); }
+    } catch (err){ formErrorea(err.message); }
   });
 
+  // Ezabatu: berehala, ta 6 segunduz "Desegin" aukerie (aurreko erregistro osoa bardin idatziz barriro)
   $("btnRecDelete").addEventListener("click", function(){
     if (!editing) return;
-    var msg = editing.mota === "salmenta" || editing.mota === "dibidendua"
-      ? "Ziur ezabau gurezule? Poltsiko Begieko mugimendue be ezabauko da."
-      : "Ziur ezabau gurezule?";
-    if (!confirm(msg)) return;
+    var mota = editing.mota, id = editing.id;
+    var arr = { erosketa: S.erosketak, salmenta: S.salmentak, dibidendua: S.dibidenduak, eskudirue: S.eskudirue, traspasoa: S.traspasoak }[mota];
+    var jatorrizkoa = arr.filter(function(r){ return r.id === id; })[0];
     try {
-      aplikatuAldaketa(editing.mota, editing.id, null).catch(function(err){ alert("Ezin izan da ezabau: " + err.message); });
+      aplikatuAldaketa(mota, id, null).catch(function(err){ alert("Ezin izan da ezabau: " + err.message); });
       closeRecForm();
-      toast("Ezabauta");
-    } catch (err){ alert(err.message); }
+      bibratu();
+      var pbMezua = (mota === "salmenta" || mota === "dibidendua") && jatorrizkoa && jatorrizkoa.poltsikoBegieMugimenduId ? " (Poltsiko Begien be bai)" : "";
+      toast("Ezabauta" + pbMezua, jatorrizkoa ? { testua: "Desegin", f: function(){
+        try {
+          var kopia = JSON.parse(JSON.stringify(jatorrizkoa)); delete kopia.id;
+          aplikatuAldaketa(mota, id, kopia).catch(function(err){ alert("Ezin izan da berreskuratu: " + err.message); });
+          toast("Berreskuratuta");
+        } catch (err){ toast(err.message); }
+      } } : null);
+    } catch (err){ formErrorea(err.message); }
   });
 
   /* ---------- Lists: open records / positions ---------- */
@@ -1403,8 +1793,12 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   $("histFilter").addEventListener("click", function(e){
     var b = e.target.closest(".filter-chip"); if (!b) return;
     histFilter = b.getAttribute("data-f");
-    Array.prototype.forEach.call(this.querySelectorAll(".filter-chip"), function(x){ x.classList.toggle("active", x === b); });
+    Array.prototype.forEach.call(this.querySelectorAll(".filter-chip"), function(x){ x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
     renderHistoria();
+  });
+  // Errenkadak teklatuz be zabaldu (Enter / zuriunea)
+  document.addEventListener("keydown", function(e){
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".row-card, .pos-card")){ e.preventDefault(); e.target.click(); }
   });
 
   var posModal = $("posModal");
@@ -1445,7 +1839,8 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
         '<div class="preview" id="simEmaitza" style="margin-top:8px"></div>' : "");
     if (unitBal !== null){
       var simulau = function(){
-        var z = num($("simZenbat").value), out = $("simEmaitza");
+        var z = irakurriZenbakia($("simZenbat").value), out = $("simEmaitza");
+        if (z === null){ out.innerHTML = '<span class="neg">' + escapeHtml(zenbakiErrorea($("simZenbat").value)) + '</span>'; return; }
         if (!(z > 0)){ out.innerHTML = ""; return; }
         var unit = Math.min(z / unitBal, p.unitateak), behar = unit, kostua = 0, erabiliak = [];
         lots.forEach(function(l){
@@ -1467,21 +1862,24 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     }
     var pd = prezioDoc(t);
     $("pSinboloa").value = pd.apiSinboloa || "";
-    $("pPrezioa").value = pd.eskuzkoPrezioa != null ? String(pd.eskuzkoPrezioa) : "";
+    $("pPrezioa").value = pd.eskuzkoPrezioa != null ? idatziZenbakia(pd.eskuzkoPrezioa) : "";
     fillSelect($("pTxanpona"), TXANPONAK, pd.eskuzkoTxanpona || (lots[0] ? lots[0].e.txanpona : "EUR"));
     $("pData").value = pd.eskuzkoData || todayStr();
-    posModal.classList.add("open");
+    irekiModala(posModal);
+    posModal.querySelector(".modal-body").scrollTop = 0;
   }
-  $("btnPosClose").addEventListener("click", function(){ posModal.classList.remove("open"); });
-  posModal.addEventListener("click", function(e){ if (e.target === posModal) posModal.classList.remove("open"); });
+  $("btnPosClose").addEventListener("click", function(){ itxiModala(posModal); });
+  posModal.addEventListener("click", function(e){ if (e.target === posModal || e.target.closest("[data-itxi]")) itxiModala(posModal); });
   $("btnPosSave").addEventListener("click", function(){
     var t = openPosTicker; if (!t) return;
-    var pr = num($("pPrezioa").value);
+    var pr = irakurriZenbakia($("pPrezioa").value);
+    if (pr === null){ toast(zenbakiErrorea($("pPrezioa").value)); $("pPrezioa").focus(); return; }
     var patch = { tikerra: t, apiSinboloa: tkey($("pSinboloa").value) || null };
     if (pr > 0){ patch.eskuzkoPrezioa = pr; patch.eskuzkoTxanpona = $("pTxanpona").value; patch.eskuzkoData = $("pData").value || todayStr(); }
     else { patch.eskuzkoPrezioa = null; patch.eskuzkoTxanpona = null; patch.eskuzkoData = null; }
     setDoc(doc(db, KOL_PREZIOAK, docKey(t)), patch, { merge: true }).catch(function(err){ alert(err.message); });
-    posModal.classList.remove("open");
+    itxiModala(posModal);
+    bibratu();
     toast("Gordeta");
   });
 
@@ -1541,10 +1939,9 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
     rows.push(["RESUMEN " + y + " (estimación Begi Luze)"]);
     rows.push(["Saldo ganancias y pérdidas patrimoniales", csvNum(K.G)]);
     rows.push(["Rendimientos del capital mobiliario (íntegro)", csvNum(K.R)]);
-    if (K.gurutze) rows.push(["Compensación entre ambos saldos (límite 25%)", csvNum(K.gurutze)]);
     if (K.aurrekoak) rows.push(["Saldos negativos de años anteriores aplicados", csvNum(K.aurrekoak)]);
     rows.push(["Base liquidable del ahorro", csvNum(K.oinarria)]);
-    rows.push(["Cuota estimada", csvNum(K.zerga)]);
+    rows.push(["Cuota estimada (escala del ahorro de Bizkaia, sin verificar en el BOB)", csvNum(K.zerga)]);
     rows.push(["Retenciones", csvNum(K.atxikita)]);
     K.pendiente.forEach(function(p){ rows.push(["Pendiente de compensar de " + p.urtea + " (hasta " + p.muga + ")", csvNum(p.zenbat)]); });
     rows.push([]);
@@ -1560,9 +1957,30 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   $("tabs").addEventListener("click", function(e){
     var b = e.target.closest(".tab-btn"); if (!b) return;
     var tab = b.getAttribute("data-tab");
-    Array.prototype.forEach.call(document.querySelectorAll(".tab-btn"), function(x){ x.classList.toggle("active", x === b); });
+    var aldatu = !b.classList.contains("active");
+    Array.prototype.forEach.call(document.querySelectorAll(".tab-btn"), function(x){ x.classList.toggle("active", x === b); if (x === b) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); });
     Array.prototype.forEach.call(document.querySelectorAll(".view"), function(v){ v.classList.toggle("active", v.id === "view-" + tab); });
+    // Fitxa aldatzean goialdera (fitxak itsatsita geratzen dire)
+    if (aldatu && window.scrollY > 0) window.scrollTo(0, 0);
     try { localStorage.setItem("begiLuzeTab", tab); } catch (err){}
+  });
+
+  /* ---------- Teklatu-lasterbideak: N barrie, / topeu, Esc itxi ---------- */
+  document.addEventListener("keydown", function(e){
+    var irekia = document.querySelector(".modal-overlay.open");
+    if (e.key === "Escape"){
+      if (irekia === recModal) closeRecForm();
+      else if (irekia) itxiModala(irekia);
+      return;
+    }
+    if (irekia || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target, idazten = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+    if (idazten) return;
+    if (e.key === "n" || e.key === "N"){ e.preventDefault(); berriaIreki(); }
+    else if (e.key === "/"){
+      var inp = document.querySelector(".view.active input[data-bilaketa]");
+      if (inp){ e.preventDefault(); inp.focus(); }
+    }
   });
   try {
     var savedTab = localStorage.getItem("begiLuzeTab");
@@ -1585,7 +2003,7 @@ footer{text-align:center;color:var(--muted);font-size:0.7rem;margin-top:26px;opa
   startSync();
 
   // Hook for tests and one-off imports driven over CDP (same write path as the UI)
-  window.__begiLuze = { kalkulatuFifo: kalkulatuFifo, S: S, aplikatuAldaketa: aplikatuAldaketa, errentaDatuak: errentaDatuak, kalkulatuDana: kalkulatuDana, konpentsazioa: konpentsazioa, zergaAurrezkia: zergaAurrezkia };
+  window.__begiLuze = { kalkulatuFifo: kalkulatuFifo, S: S, aplikatuAldaketa: aplikatuAldaketa, errentaDatuak: errentaDatuak, kalkulatuDana: kalkulatuDana, konpentsazioa: konpentsazioa, zergaAurrezkia: zergaAurrezkia, renderAll: renderAll };
 </script>
 </body>
 </html>

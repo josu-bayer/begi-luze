@@ -1,4 +1,4 @@
-var CACHE_NAME = "begi-luze-v1";
+var CACHE_NAME = "begi-luze-v9";
 var APP_SHELL = [
   "./",
   "./index.html",
